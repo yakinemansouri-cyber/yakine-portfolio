@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Counter — a small Business Intelligence mini-project about campus canteen orders." />
+  <title>Counter — a campus sales mini-project</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="masthead" id="top">
+    <div class="wrap masthead-inner">
+      <a class="logo" href="#top">counter<span>.</span></a>
+      <span class="masthead-meta">Yakine &nbsp;/&nbsp; 2éme LBI &nbsp;/&nbsp; 2026</span>
+      <nav class="nav" id="nav" aria-label="Sections">
+        <a href="#data">The data</a>
+        <a href="#charts">Looking at it</a>
+        <a href="#whatif">What if</a>
+        <a href="#findings">Findings</a>
+      </nav>
+      <div class="masthead-actions">
+        <button class="mode-btn" id="modeToggle" type="button">dark mode</button>
+        <button class="menu-btn" id="menuToggle" type="button" aria-expanded="false">menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="kicker">A SMALL BUSINESS INTELLIGENCE PROJECT</p>
+        <h1>What actually sells<br />on this campus?</h1>
+        <p class="lead">I took six months of canteen orders and built this page to find out. It is a class project, so the model is simple and the dataset is small enough to explain in one breath.</p>
+        <div class="hero-actions">
+          <a class="button button-dark" href="#data">See the numbers <span>→</span></a>
+          <a class="button" href="#whatif">Try the what-if</a>
+        </div>
+        <p class="hero-small">Three files. No libraries. No dashboard software.</p>
+      </div>
+
+      <aside class="sticky-note" aria-label="Working question">
+        <span class="tape" aria-hidden="true"></span>
+        <p class="note-label">working question · week 3</p>
+        <p class="note-text">Can three small changes actually shift the lunch rush, or is the rush just going to happen no matter what?</p>
+        <p class="note-sign">— written on a library desk</p>
+      </aside>
+    </section>
+
+    <!-- FACT STRIP -->
+    <div class="wrap fact-strip">
+      <div><b data-count="24810">0</b><span>orders cleaned</span></div>
+      <div><b>13:00</b><span>busiest hour</span></div>
+      <div><b>3.2</b><span>items per basket</span></div>
+      <div><b>61%</b><span>students who came back</span></div>
+    </div>
+
+    <!-- 01 / THE DATA -->
+    <section class="section wrap" id="data">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>Four numbers I kept coming back to</h2>
+          <p>Nothing fancy here. These are the figures I checked before every chart.</p>
+        </div>
+      </div>
+
+      <div class="metric-grid">
+        <article class="card metric reveal">
+          <p class="metric-label">Orders after cleaning</p>
+          <p class="metric-value" data-count="24810">0</p>
+          <p class="metric-note">Removed 412 test entries and duplicate scans.</p>
+        </article>
+        <article class="card metric reveal">
+          <p class="metric-label">Busiest single hour</p>
+          <p class="metric-value">13:00</p>
+          <p class="metric-note">Lunch break. No surprise, but it changes everything else.</p>
+        </article>
+        <article class="card metric reveal">
+          <p class="metric-label">Most ordered item</p>
+          <p class="metric-value small">Noodle bowl</p>
+          <p class="metric-note">Ahead of chai by roughly 900 orders over six months.</p>
+        </article>
+        <article class="card metric reveal metric-odd">
+          <p class="metric-label">Average spend</p>
+          <p class="metric-value" data-count="142">0</p>
+          <p class="metric-note">Included here because my tutor asked for it.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 02 / CHARTS -->
+    <section class="section band" id="charts">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-num">02</span>
+          <div>
+            <h2>Looking at it</h2>
+            <p>Same dataset, three ways of looking. The tabs change the time window.</p>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <article class="card chart-card reveal">
+            <div class="card-head">
+              <div>
+                <h3>Orders by week</h3>
+                <p class="card-sub">After removing test entries</p>
+              </div>
+              <div class="tabs" id="rangeTabs" role="group" aria-label="Time window">
+                <button type="button" data-range="6W">6 weeks</button>
+                <button type="button" data-range="3M" class="active">3 months</button>
+                <button type="button" data-range="6M">6 months</button>
+              </div>
+            </div>
+            <div class="chart-frame tall"><canvas id="ordersChart" aria-label="Orders over time"></canvas></div>
+            <p class="caption">Figure 1. The grey dashed line is the target I set in the brief.</p>
+          </article>
+
+          <article class="card chart-card reveal">
+            <div class="card-head">
+              <div>
+                <h3>Where orders come from</h3>
+                <p class="card-sub">Share by counter</p>
+              </div>
+            </div>
+            <div class="donut-holder">
+              <div class="donut-frame"><canvas id="stallChart" aria-label="Order share by counter"></canvas></div>
+              <div class="donut-middle"><strong>5</strong><span>counters</span></div>
+            </div>
+            <ul class="legend" id="stallLegend"></ul>
+          </article>
+        </div>
+
+        <article class="card table-card reveal">
+          <div class="card-head table-head">
+            <div>
+              <h3>Counter by counter</h3>
+              <p class="card-sub">Filtered from the same rows used in the charts</p>
+            </div>
+            <div class="chips" id="filterChips" role="group" aria-label="Filter counters">
+              <button type="button" data-filter="All" class="active">All</button>
+              <button type="button" data-filter="Busy">Busy</button>
+              <button type="button" data-filter="Steady">Steady</button>
+              <button type="button" data-filter="Slow">Slow</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Counter</th><th>Orders</th><th>Share</th><th>Avg wait</th><th>Reading</th></tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+          <p class="table-foot" id="tableFoot"></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 03 / WHAT IF -->
+    <section class="section wrap" id="whatif">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>A small what-if model</h2>
+          <p>This is not a real forecast. I built it to see which lever matters most, and to have something you can actually play with.</p>
+        </div>
+      </div>
+
+      <div class="model-grid">
+        <article class="card controls reveal">
+          <div class="card-head"><h3>Change three things</h3></div>
+
+          <div class="control">
+            <div class="control-line"><label for="priceInput">Price change</label><output id="priceOut">0%</output></div>
+            <input type="range" id="priceInput" min="-10" max="10" value="0" step="1" />
+            <div class="scale"><span>−10%</span><span>+10%</span></div>
+          </div>
+
+          <div class="control">
+            <div class="control-line"><label for="staffInput">Extra staff at lunch</label><output id="staffOut">1</output></div>
+            <input type="range" id="staffInput" min="0" max="4" value="1" step="1" />
+            <div class="scale"><span>none</span><span>4 people</span></div>
+          </div>
+
+          <div class="control">
+            <div class="control-line"><label for="weekendInput">Weekend push</label><output id="weekendOut">+10%</output></div>
+            <input type="range" id="weekendInput" min="0" max="30" value="10" step="1" />
+            <div class="scale"><span>0%</span><span>+30%</span></div>
+          </div>
+
+          <button class="button button-quiet" id="resetBtn" type="button">Put it back to normal</button>
+        </article>
+
+        <article class="card results reveal">
+          <div class="card-head">
+            <div><h3>What the model says</h3><p class="card-sub">Next month, roughly</p></div>
+            <span class="stamp" id="modelStamp">CURRENT SETUP</span>
+          </div>
+          <div class="results-row">
+            <div><span>Orders</span><strong id="resultOrders">0</strong></div>
+            <div><span>Avg wait</span><strong id="resultWait">0 min</strong></div>
+            <div><span>Waste</span><strong id="resultWaste">0%</strong></div>
+          </div>
+          <div class="chart-frame"><canvas id="modelChart" aria-label="Baseline compared with your setup"></canvas></div>
+          <p class="caption">Figure 2. Grey is the current setup, orange is yours.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 04 / FINDINGS -->
+    <section class="section band" id="findings">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-num">04</span>
+          <div>
+            <h2>What I found</h2>
+            <p>Three things worth saying out loud in the presentation.</p>
+          </div>
+        </div>
+
+        <div class="findings">
+          <article class="finding reveal">
+            <span class="finding-no">i.</span>
+            <h3>The queue matters more than the menu</h3>
+            <p>Adding one person at 13:00 cut the modelled wait by about two minutes. Changing prices barely moved it.</p>
+          </article>
+          <article class="finding reveal">
+            <span class="finding-no">ii.</span>
+            <h3>Weekends are quieter than I assumed</h3>
+            <p>A weekend push helped, but not as much as a normal Tuesday. I would not build a plan around it.</p>
+          </article>
+          <article class="finding reveal">
+            <span class="finding-no">iii.</span>
+            <h3>Cleaning took longer than charting</h3>
+            <p>Most of the work was removing duplicate scans. The charts were the easy part once the rows made sense.</p>
+          </article>
+        </div>
+
+        <div class="brief reveal">
+          <span class="brief-label">ONE-PARAGRAPH SUMMARY · updates with the sliders</span>
+          <p id="briefText">Move a slider to generate the summary.</p>
+          <button class="button button-quiet" id="copyBrief" type="button">Copy this bit</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing wrap">
+      <p class="kicker">End of project</p>
+      <h2>That's the whole thing.</h2>
+      <p>Built by Yakine, 2éme LBI. If a number looks odd, it is probably my mistake, not a feature.</p>
+      <a class="button" href="#top">Back to the top ↑</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="logo" href="#top">counter<span>.</span></a>
+      <p>index.html · style.css · script.js</p>
+      <p>Yakine / 2éme LBI · 2026</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
