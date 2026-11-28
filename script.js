@@ -1,6 +1,6 @@
 /* ============================================================
-   Counter — campus sales mini-project
-   script.js — small interactions, counters and hand-rolled canvas charts
+   Signal — Student Success Intelligence
+   script.js — theme, filters, counters and hand-drawn canvas charts
    ============================================================ */
 
 (function () {
@@ -11,58 +11,45 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const state = {
-    theme: localStorage.getItem('counter-theme') || 'light',
-    range: '3M',
-    filter: 'All',
-    price: 0,
-    staff: 1,
-    weekend: 10
+    theme: localStorage.getItem('signal-theme') || 'light',
+    programme: 'All',
+    status: 'All',
+    check: 3,
+    tutor: 2,
+    reminder: 1
   };
 
-  /* ---------- The dataset (small on purpose) ---------- */
-  const orderData = {
-    '6W': {
-      labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6'],
-      actual: [312, 405, 378, 466, 520, 610],
-      target: [350, 390, 430, 470, 510, 550]
-    },
-    '3M': {
-      labels: ['J1', 'J2', 'J3', 'J4', 'F1', 'F2', 'F3', 'F4', 'M1', 'M2', 'M3', 'M4'],
-      actual: [1080, 1190, 1140, 1260, 1310, 1240, 1380, 1420, 1490, 1440, 1560, 1620],
-      target: [1100, 1150, 1200, 1250, 1300, 1350, 1400, 1450, 1500, 1550, 1600, 1650]
-    },
-    '6M': {
-      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-      actual: [4200, 4650, 4480, 5120, 5380, 5900],
-      target: [4300, 4500, 4700, 4900, 5100, 5300]
-    }
-  };
-
-  const stalls = [
-    { label: 'Noodle bowl', value: 34, token: '--accent' },
-    { label: 'Chai cart', value: 26, token: '--blue' },
-    { label: 'Dosa counter', value: 22, token: '--green' },
-    { label: 'Bakery', value: 12, token: '--gold' },
-    { label: 'Juice stand', value: 6, token: '--muted' }
+  /* ---------- Synthetic cohort data ---------- */
+  const programmeData = [
+    { name: 'Finance', stable: 31, watch: 18, risk: 11 },
+    { name: 'Marketing', stable: 40, watch: 14, risk: 6 },
+    { name: 'Analytics', stable: 28, watch: 19, risk: 13 },
+    { name: 'Operations', stable: 37, watch: 15, risk: 8 }
   ];
 
-  const counterRows = [
-    { name: 'Noodle bowl', orders: '8,430', share: '34%', wait: '6 min', reading: 'Busy' },
-    { name: 'Chai cart', orders: '6,450', share: '26%', wait: '4 min', reading: 'Busy' },
-    { name: 'Dosa counter', orders: '5,460', share: '22%', wait: '8 min', reading: 'Steady' },
-    { name: 'Bakery', orders: '2,980', share: '12%', wait: '3 min', reading: 'Steady' },
-    { name: 'Juice stand', orders: '1,490', share: '6%', wait: '5 min', reading: 'Slow' }
+  const riskData = [
+    { label: 'Stable', value: 136, token: '--teal' },
+    { label: 'Watch', value: 66, token: '--amber' },
+    { label: 'At risk', value: 38, token: '--accent' }
   ];
 
-  const baseMonths = [5000, 5200, 5400, 5500, 5700, 5900];
+  const students = [
+    { id: 'ST-047', programme: 'Finance', attendance: 68, grade: 11.2, work: '3/6', score: 82, status: 'At risk' },
+    { id: 'ST-112', programme: 'Analytics', attendance: 74, grade: 12.8, work: '4/6', score: 71, status: 'At risk' },
+    { id: 'ST-189', programme: 'Operations', attendance: 79, grade: 13.4, work: '5/6', score: 64, status: 'Watch' },
+    { id: 'ST-228', programme: 'Analytics', attendance: 81, grade: 13.0, work: '5/6', score: 55, status: 'Watch' },
+    { id: 'ST-203', programme: 'Marketing', attendance: 88, grade: 14.1, work: '6/6', score: 28, status: 'Stable' },
+    { id: 'ST-216', programme: 'Finance', attendance: 92, grade: 15.3, work: '6/6', score: 19, status: 'Stable' }
+  ];
+
+  const baselineWeeks = [46, 44, 42, 41, 39, 38];
 
   /* ---------- Theme ---------- */
   const modeButton = $('#modeToggle');
-
   function setTheme(theme) {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem('counter-theme', theme);
-    modeButton.textContent = theme === 'dark' ? 'light mode' : 'dark mode';
+    localStorage.setItem('signal-theme', theme);
+    modeButton.textContent = theme === 'dark' ? 'day mode' : 'night mode';
     requestAnimationFrame(() => requestAnimationFrame(drawAll));
   }
   modeButton.addEventListener('click', () => {
@@ -71,31 +58,28 @@
   });
   setTheme(state.theme);
 
-  /* ---------- Menu and section highlighting ---------- */
+  /* ---------- Navigation ---------- */
   const nav = $('#nav');
   const menuButton = $('#menuToggle');
-
   menuButton.addEventListener('click', () => {
     const open = nav.classList.toggle('open');
     menuButton.setAttribute('aria-expanded', String(open));
   });
-
   $$('#nav a').forEach(link => link.addEventListener('click', () => {
     nav.classList.remove('open');
     menuButton.setAttribute('aria-expanded', 'false');
   }));
 
-  const links = $$('#nav a');
+  const navLinks = $$('#nav a');
   const sectionObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
-      links.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id));
+      navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id));
     });
   }, { rootMargin: '-40% 0px -52% 0px' });
+  ['overview', 'cohort', 'model', 'actions'].forEach(id => sectionObserver.observe(document.getElementById(id)));
 
-  ['data', 'charts', 'whatif', 'findings'].forEach(id => sectionObserver.observe(document.getElementById(id)));
-
-  /* ---------- Reveal on scroll ---------- */
+  /* ---------- Reveal and counters ---------- */
   const revealObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
@@ -105,24 +89,21 @@
   }, { threshold: .14 });
   $$('.reveal').forEach(el => revealObserver.observe(el));
 
-  /* ---------- Number counters ---------- */
   function countUp(element) {
     if (element.dataset.done) return;
     element.dataset.done = 'yes';
     const target = Number(element.dataset.count);
-    if (reduced) { element.textContent = target.toLocaleString(); return; }
-
+    const suffix = element.dataset.suffix || '';
+    if (reduced) { element.textContent = target.toLocaleString() + suffix; return; }
     const started = performance.now();
-    const duration = 1200;
     function tick(now) {
-      const t = Math.min((now - started) / duration, 1);
+      const t = Math.min((now - started) / 1200, 1);
       const eased = 1 - Math.pow(1 - t, 3);
-      element.textContent = Math.round(target * eased).toLocaleString();
+      element.textContent = Math.round(target * eased).toLocaleString() + suffix;
       if (t < 1) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
   }
-
   const countObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
@@ -133,9 +114,8 @@
   $$('[data-count]').forEach(el => countObserver.observe(el));
 
   /* ---------- Canvas helpers ---------- */
-  const animations = new Map();
-
-  function surfaceFor(canvas) {
+  const running = new Map();
+  function surface(canvas) {
     const rect = canvas.getBoundingClientRect();
     const width = Math.max(Math.round(rect.width), 1);
     const height = Math.max(Math.round(rect.height), 1);
@@ -147,158 +127,154 @@
     ctx.clearRect(0, 0, width, height);
     return { ctx, width, height };
   }
-
-  function paint(token, fallback) {
+  function css(token, fallback) {
     return getComputedStyle(document.documentElement).getPropertyValue(token).trim() || fallback;
   }
-
-  function drawAnimated(key, render) {
-    const old = animations.get(key);
+  function animate(key, render) {
+    const old = running.get(key);
     if (old) cancelAnimationFrame(old);
     if (reduced) { render(1); return; }
-
     const started = performance.now();
-    const duration = 900;
     function frame(now) {
-      const t = Math.min((now - started) / duration, 1);
+      const t = Math.min((now - started) / 900, 1);
       render(1 - Math.pow(1 - t, 3));
-      if (t < 1) animations.set(key, requestAnimationFrame(frame));
-      else animations.delete(key);
+      if (t < 1) running.set(key, requestAnimationFrame(frame));
+      else running.delete(key);
     }
-    animations.set(key, requestAnimationFrame(frame));
+    running.set(key, requestAnimationFrame(frame));
   }
-
-  function roundRect(ctx, x, y, width, height, radius) {
-    const r = Math.min(radius, width / 2, height / 2);
+  function rounded(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
-    if (typeof ctx.roundRect === 'function') { ctx.roundRect(x, y, width, height, r); return; }
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + width - r, y);
-    ctx.quadraticCurveTo(x + width, y, x + width, y + r);
-    ctx.lineTo(x + width, y + height);
-    ctx.lineTo(x, y + height);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
+    if (typeof ctx.roundRect === 'function') { ctx.roundRect(x, y, w, h, radius); return; }
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
     ctx.closePath();
   }
 
-  /* ---------- Chart 1: orders over time ---------- */
-  function drawOrders() {
-    const canvas = $('#ordersChart');
-    const data = orderData[state.range];
-
-    drawAnimated('orders', progress => {
-      const { ctx, width, height } = surfaceFor(canvas);
-      const pad = { left: 44, right: 10, top: 14, bottom: 26 };
-      const plotW = width - pad.left - pad.right;
-      const plotH = height - pad.top - pad.bottom;
-      const all = data.actual.concat(data.target);
-      const min = Math.min.apply(null, all) * .85;
-      const max = Math.max.apply(null, all) * 1.08;
-      const ink = paint('--muted', '#6d7880');
-      const grid = paint('--line', 'rgba(0,0,0,.15)');
-      const accent = paint('--accent', '#cf5238');
-      const x = i => pad.left + (i * plotW) / (data.actual.length - 1);
-      const y = value => pad.top + plotH - ((value - min) / (max - min)) * plotH;
-
-      ctx.font = '10px ' + paint('--mono', 'monospace');
-      ctx.fillStyle = ink;
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i <= 3; i++) {
-        const value = min + ((max - min) * i) / 3;
-        const lineY = y(value);
-        ctx.beginPath();
-        ctx.moveTo(pad.left, lineY);
-        ctx.lineTo(width - pad.right, lineY);
-        ctx.strokeStyle = grid;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.fillText(Math.round(value).toLocaleString(), pad.left - 8, lineY);
-      }
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      const step = width < 520 ? 2 : 1;
-      data.labels.forEach((label, i) => {
-        if (i % step && i !== data.labels.length - 1) return;
-        ctx.fillText(label, x(i), height - pad.bottom + 8);
-      });
+  /* ---------- Hero sparkline ---------- */
+  function drawSpark() {
+    const canvas = $('#heroSpark');
+    const values = [44, 46, 43, 48, 45, 50, 47, 52, 49, 54, 51, 56, 53, 58];
+    animate('spark', progress => {
+      const { ctx, width, height } = surface(canvas);
+      const pad = 6;
+      const x = i => pad + (i * (width - pad * 2)) / (values.length - 1);
+      const y = v => height - pad - ((v - 40) / 22) * (height - pad * 2);
+      const accent = css('--accent', '#e4674f');
+      const fill = ctx.createLinearGradient(0, 0, 0, height);
+      fill.addColorStop(0, accent + '40');
+      fill.addColorStop(1, accent + '00');
 
       ctx.save();
       ctx.beginPath();
-      ctx.rect(pad.left - 2, 0, plotW * progress + 4, height);
+      ctx.rect(0, 0, width * progress, height);
       ctx.clip();
-
       ctx.beginPath();
-      data.target.forEach((value, i) => i ? ctx.lineTo(x(i), y(value)) : ctx.moveTo(x(i), y(value)));
-      ctx.setLineDash([4, 5]);
-      ctx.globalAlpha = .65;
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.globalAlpha = 1;
-
-      const fill = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
-      fill.addColorStop(0, accent + '38');
-      fill.addColorStop(1, accent + '00');
-      ctx.beginPath();
-      ctx.moveTo(x(0), y(data.actual[0]));
-      data.actual.forEach((value, i) => i && ctx.lineTo(x(i), y(value)));
-      ctx.lineTo(x(data.actual.length - 1), pad.top + plotH);
-      ctx.lineTo(x(0), pad.top + plotH);
+      ctx.moveTo(x(0), y(values[0]));
+      values.forEach((value, i) => { if (i) ctx.lineTo(x(i), y(value)); });
+      ctx.lineTo(x(values.length - 1), height);
+      ctx.lineTo(x(0), height);
       ctx.closePath();
       ctx.fillStyle = fill;
       ctx.fill();
-
       ctx.beginPath();
-      ctx.moveTo(x(0), y(data.actual[0]));
-      data.actual.forEach((value, i) => i && ctx.lineTo(x(i), y(value)));
+      ctx.moveTo(x(0), y(values[0]));
+      values.forEach((value, i) => { if (i) ctx.lineTo(x(i), y(value)); });
       ctx.strokeStyle = accent;
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.2;
       ctx.lineJoin = 'round';
       ctx.stroke();
-
-      const last = data.actual.length - 1;
-      ctx.beginPath();
-      ctx.arc(x(last), y(data.actual[last]), 4, 0, Math.PI * 2);
-      ctx.fillStyle = accent;
-      ctx.fill();
       ctx.restore();
     });
   }
 
-  /* ---------- Chart 2: counter share ---------- */
-  function renderLegend() {
-    $('#stallLegend').innerHTML = stalls.map(item => `
-      <li><span><i style="--swatch:var(${item.token})"></i>${item.label}</span><b>${item.value}%</b></li>
+  /* ---------- Grouped bar chart ---------- */
+  function drawProgramme() {
+    const canvas = $('#programmeChart');
+    animate('programme', progress => {
+      const { ctx, width, height } = surface(canvas);
+      const pad = { left: 34, right: 12, top: 14, bottom: 28 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+      const muted = css('--muted', '#66758a');
+      const line = css('--line', 'rgba(20,36,59,.1)');
+      const colours = [css('--teal', '#2f8f83'), css('--amber', '#d39a3e'), css('--accent', '#e4674f')];
+      const keys = ['stable', 'watch', 'risk'];
+      const ceiling = 45;
+
+      ctx.font = '10px ' + css('--mono', 'monospace');
+      ctx.fillStyle = muted;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 3; i++) {
+        const value = (ceiling / 3) * i;
+        const y = pad.top + plotH - (value / ceiling) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(width - pad.right, y);
+        ctx.strokeStyle = line;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillText(String(Math.round(value)), pad.left - 8, y);
+      }
+
+      const groupW = plotW / programmeData.length;
+      programmeData.forEach((item, i) => {
+        const centre = pad.left + groupW * (i + .5);
+        const barW = Math.min(20, groupW * .18);
+        const gap = 5;
+        keys.forEach((key, j) => {
+          const value = item[key];
+          const h = (value / ceiling) * plotH * progress;
+          const x = centre + (j - 1) * (barW + gap) - barW / 2;
+          const y = pad.top + plotH - h;
+          ctx.globalAlpha = state.programme === 'All' || state.programme === item.name ? 1 : .22;
+          ctx.fillStyle = colours[j];
+          rounded(ctx, x, y, barW, h, 4);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = muted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(item.name, centre, height - pad.bottom + 8);
+      });
+    });
+  }
+
+  /* ---------- Risk donut ---------- */
+  function renderRiskLegend() {
+    $('#riskLegend').innerHTML = riskData.map(item => `
+      <li><span><i style="--swatch:var(${item.token})"></i>${item.label}</span><strong>${item.value}</strong></li>
     `).join('');
   }
 
-  function drawStalls() {
-    const canvas = $('#stallChart');
-    const total = stalls.reduce((sum, item) => sum + item.value, 0);
-
-    drawAnimated('stalls', progress => {
-      const { ctx, width, height } = surfaceFor(canvas);
+  function drawRisk() {
+    const canvas = $('#riskChart');
+    const total = riskData.reduce((sum, item) => sum + item.value, 0);
+    animate('risk', progress => {
+      const { ctx, width, height } = surface(canvas);
       const cx = width / 2;
       const cy = height / 2;
       const radius = Math.min(width, height) / 2 - 16;
-      const thickness = Math.max(12, radius * .28);
-
+      const thickness = Math.max(13, radius * .26);
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = paint('--line', 'rgba(0,0,0,.15)');
+      ctx.strokeStyle = css('--line', 'rgba(20,36,59,.1)');
       ctx.lineWidth = thickness;
       ctx.stroke();
-
       let angle = -Math.PI / 2;
-      stalls.forEach(item => {
+      riskData.forEach(item => {
         const full = (item.value / total) * Math.PI * 2;
         ctx.beginPath();
-        ctx.arc(cx, cy, radius, angle + .035, angle + full * progress - .035);
-        ctx.strokeStyle = paint(item.token, '#cf5238');
+        ctx.arc(cx, cy, radius, angle + .025, angle + full * progress - .025);
+        ctx.strokeStyle = css(item.token, '#e4674f');
         ctx.lineWidth = thickness;
         ctx.lineCap = 'round';
         ctx.stroke();
@@ -308,59 +284,48 @@
   }
 
   /* ---------- Table ---------- */
-  function renderTable(filter) {
-    const rows = counterRows.filter(row => filter === 'All' || row.reading === filter);
-    $('#tableBody').innerHTML = rows.map(row => `
+  function renderTable() {
+    const rows = students.filter(student =>
+      (state.programme === 'All' || student.programme === state.programme) &&
+      (state.status === 'All' || student.status === state.status)
+    );
+    $('#tableBody').innerHTML = rows.map(student => `
       <tr>
-        <td>${row.name}</td>
-        <td>${row.orders}</td>
-        <td>${row.share}</td>
-        <td>${row.wait}</td>
-        <td><span class="reading ${row.reading}">${row.reading}</span></td>
+        <td>${student.id}</td>
+        <td>${student.programme}</td>
+        <td>${student.attendance}%</td>
+        <td>${student.grade.toFixed(1)}</td>
+        <td>${student.work}</td>
+        <td class="score">${student.score}</td>
+        <td><span class="status ${student.status.replace(' ', '-')}">${student.status}</span></td>
       </tr>
     `).join('');
-    $('#tableFoot').textContent = `${rows.length} of ${counterRows.length} counters shown`;
+    $('#tableFoot').textContent = `${rows.length} of ${students.length} sample rows shown`;
   }
 
-  $('#filterChips').addEventListener('click', event => {
-    const button = event.target.closest('button[data-filter]');
+  $('#programmeTabs').addEventListener('click', event => {
+    const button = event.target.closest('button[data-programme]');
     if (!button) return;
-    $$('#filterChips button').forEach(item => item.classList.toggle('active', item === button));
-    state.filter = button.dataset.filter;
-    renderTable(state.filter);
+    $$('#programmeTabs button').forEach(item => item.classList.toggle('active', item === button));
+    state.programme = button.dataset.programme;
+    renderTable();
+    drawProgramme();
   });
 
-  $('#rangeTabs').addEventListener('click', event => {
-    const button = event.target.closest('button[data-range]');
+  $('#statusChips').addEventListener('click', event => {
+    const button = event.target.closest('button[data-status]');
     if (!button) return;
-    $$('#rangeTabs button').forEach(item => item.classList.toggle('active', item === button));
-    state.range = button.dataset.range;
-    drawOrders();
+    $$('#statusChips button').forEach(item => item.classList.toggle('active', item === button));
+    state.status = button.dataset.status;
+    renderTable();
   });
 
-  /* ---------- The what-if model ---------- */
-  function calculate() {
-    const base = 5900;
-    const orders = Math.round(base * (1 - state.price * .014 + state.staff * .035 + state.weekend * .006));
-    const wait = Math.max(4, 14 - state.staff * 2.2 + state.price * .18 + state.weekend * .06);
-    const waste = Math.min(15, Math.max(2, 8 + state.price * .12 - state.staff * .6 - state.weekend * .04));
-    return { orders, wait, waste };
-  }
-
-  function biggestLever() {
-    const priceEffect = Math.abs(state.price * .014 * 5900);
-    const staffEffect = state.staff * .035 * 5900;
-    const weekendEffect = state.weekend * .006 * 5900;
-    if (weekendEffect >= priceEffect && weekendEffect >= staffEffect) return 'The weekend lever moved the result most.';
-    if (staffEffect >= priceEffect) return 'Extra staff at lunch moved the result most.';
-    return 'Price moved the result most, which surprised me a little.';
-  }
-
+  /* ---------- Model ---------- */
   function updateModel() {
-    const prices = { priceInput: 'price', staffInput: 'staff', weekendInput: 'weekend' };
-    Object.keys(prices).forEach(id => {
+    const mapping = { checkInput: 'check', tutorInput: 'tutor', reminderInput: 'reminder' };
+    Object.keys(mapping).forEach(id => {
       const input = $('#' + id);
-      const key = prices[id];
+      const key = mapping[id];
       const value = Number(input.value);
       const min = Number(input.min);
       const max = Number(input.max);
@@ -368,86 +333,98 @@
       state[key] = value;
     });
 
-    $('#priceOut').textContent = state.price === 0 ? '0%' : (state.price > 0 ? '+' : '') + state.price + '%';
-    $('#staffOut').textContent = state.staff === 0 ? 'none' : String(state.staff);
-    $('#weekendOut').textContent = '+' + state.weekend + '%';
+    $('#checkOut').textContent = String(state.check);
+    $('#tutorOut').textContent = String(state.tutor);
+    $('#reminderOut').textContent = String(state.reminder);
 
-    const result = calculate();
-    $('#resultOrders').textContent = result.orders.toLocaleString();
-    $('#resultWait').textContent = result.wait.toFixed(1) + ' min';
-    $('#resultWaste').textContent = result.waste.toFixed(1) + '%';
-    $('#modelStamp').textContent = (state.price === 0 && state.staff === 1 && state.weekend === 10)
-      ? 'CURRENT SETUP' : 'YOUR VERSION';
+    const flagged = Math.max(5, Math.round(38 - state.check * 1.8 - state.tutor * 2.4 - state.reminder * 1.2));
+    const pass = Math.min(96, Math.round(74 + state.check * 1.3 + state.tutor * 1.7 + state.reminder * .9));
+    const actions = Math.max(3, Math.round(flagged * .6));
 
-    const priceText = state.price === 0 ? 'no price change' : (state.price > 0 ? 'a +' : 'a ') + state.price + '% price change';
-    const staffText = state.staff === 0 ? 'no extra staff' : state.staff + (state.staff === 1 ? ' extra person' : ' extra people');
+    $('#resultFlagged').textContent = String(flagged);
+    $('#resultPass').textContent = pass + '%';
+    $('#resultActions').textContent = String(actions);
+    $('#modelStamp').textContent = (state.check === 3 && state.tutor === 2 && state.reminder === 1)
+      ? 'CURRENT SETUP' : 'SCENARIO';
+
+    const effects = [
+      { name: 'tutoring hours', value: state.tutor * 2.4 },
+      { name: 'weekly check-ins', value: state.check * 1.8 },
+      { name: 'reminders', value: state.reminder * 1.2 }
+    ].sort((a, b) => b.value - a.value);
+
+    const reminderWord = state.reminder === 1 ? 'reminder' : 'reminders';
     $('#briefText').textContent =
-      `With ${priceText}, ${staffText} at lunch and a +${state.weekend}% weekend push, this simple model gives about ${result.orders.toLocaleString()} orders next month, a ${result.wait.toFixed(1)}-minute average wait and ${result.waste.toFixed(1)}% waste. ${biggestLever()} It is a rough model, not a promise.`;
+      `With ${state.check} weekly check-ins, ${state.tutor} tutoring hours and ${state.reminder} ${reminderWord} per week, the model puts flagged students at ${flagged} and the expected pass rate at ${pass}%. That is ${38 - flagged} fewer flags than the starting setup. Tutoring or check-ins are doing most of the work here — ${effects[0].name} is the strongest lever in this version.`;
 
-    drawModel();
+    drawModel(flagged);
   }
 
-  function drawModel() {
+  function drawModel(flagged) {
     const canvas = $('#modelChart');
-    const factor = 1 - state.price * .014 + state.staff * .035 + state.weekend * .006;
-    const scenario = baseMonths.map((value, i) => value * (1 + (factor - 1) * ((i + 1) / baseMonths.length)));
+    const improvement = 38 - flagged;
+    const scenario = baselineWeeks.map((value, i) => Math.max(5, value - improvement * ((i + 1) / baselineWeeks.length)));
 
-    drawAnimated('model', progress => {
-      const { ctx, width, height } = surfaceFor(canvas);
-      const pad = { left: 8, right: 8, top: 10, bottom: 22 };
+    animate('model', progress => {
+      const { ctx, width, height } = surface(canvas);
+      const pad = { left: 34, right: 12, top: 12, bottom: 26 };
       const plotW = width - pad.left - pad.right;
       const plotH = height - pad.top - pad.bottom;
-      const ceiling = Math.max.apply(null, scenario) * 1.1;
-      const slot = plotW / baseMonths.length;
-      const barWidth = Math.max(4, slot * .5);
-      const muted = paint('--muted', '#6d7880');
-      const accent = paint('--accent', '#cf5238');
-      const gold = paint('--gold', '#b88935');
+      const ceiling = 50;
+      const muted = css('--muted', '#66758a');
+      const accent = css('--accent', '#e4674f');
+      const slot = plotW / baselineWeeks.length;
+      const barW = Math.min(16, slot * .3);
 
-      baseMonths.forEach((value, i) => {
-        const h = (value / ceiling) * plotH;
+      ctx.font = '10px ' + css('--mono', 'monospace');
+      ctx.fillStyle = muted;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 2; i++) {
+        const value = (ceiling / 2) * i;
+        const y = pad.top + plotH - (value / ceiling) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(width - pad.right, y);
+        ctx.strokeStyle = css('--line', 'rgba(20,36,59,.1)');
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillText(String(Math.round(value)), pad.left - 8, y);
+      }
+
+      baselineWeeks.forEach((value, i) => {
+        const centre = pad.left + slot * (i + .5);
+        const h = (value / ceiling) * plotH * progress;
         ctx.globalAlpha = .35;
         ctx.fillStyle = muted;
-        roundRect(ctx, pad.left + i * slot + (slot - barWidth) / 2, pad.top + plotH - h, barWidth, h, 3);
+        rounded(ctx, centre - barW - 2, pad.top + plotH - h, barW, h, 4);
         ctx.fill();
-      });
-      ctx.globalAlpha = 1;
-
-      scenario.forEach((value, i) => {
-        const h = (value / ceiling) * plotH * progress;
-        const x = pad.left + i * slot + (slot - barWidth) / 2;
-        const y = pad.top + plotH - h;
-        const gradient = ctx.createLinearGradient(0, y, 0, y + h);
-        gradient.addColorStop(0, accent);
-        gradient.addColorStop(1, gold);
-        ctx.fillStyle = gradient;
-        roundRect(ctx, x, y, barWidth, h, 3);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = accent;
+        const scenarioH = (scenario[i] / ceiling) * plotH * progress;
+        rounded(ctx, centre + 2, pad.top + plotH - scenarioH, barW, scenarioH, 4);
         ctx.fill();
-      });
-
-      ctx.fillStyle = muted;
-      ctx.font = '10px ' + paint('--mono', 'monospace');
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].forEach((label, i) => {
-        ctx.fillText(label, pad.left + (i + .5) * (plotW / 6), height - pad.bottom + 5);
+        ctx.fillStyle = muted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('W' + (i + 1), centre, height - pad.bottom + 7);
       });
     });
   }
 
-  ['priceInput', 'staffInput', 'weekendInput'].forEach(id => {
+  ['checkInput', 'tutorInput', 'reminderInput'].forEach(id => {
     $('#' + id).addEventListener('input', updateModel);
   });
 
   $('#resetBtn').addEventListener('click', () => {
-    $('#priceInput').value = 0;
-    $('#staffInput').value = 1;
-    $('#weekendInput').value = 10;
+    $('#checkInput').value = 3;
+    $('#tutorInput').value = 2;
+    $('#reminderInput').value = 1;
     updateModel();
-    toast('Back to the original setup');
+    toast('Starting values restored');
   });
 
-  /* ---------- Copy button ---------- */
+  /* ---------- Copy ---------- */
   let toastTimer;
   function toast(message) {
     const box = $('#toast');
@@ -471,11 +448,11 @@
       document.execCommand('copy');
       helper.remove();
     }
-    toast('Copied');
+    toast('Brief copied');
   });
 
   /* ---------- Resize ---------- */
-  function drawAll() { drawOrders(); drawStalls(); drawModel(); }
+  function drawAll() { drawSpark(); drawProgramme(); drawRisk(); drawModel(38 - Math.round(Math.max(5, Math.round(38 - state.check * 1.8 - state.tutor * 2.4 - state.reminder * 1.2)))); }
   let resizeFrame;
   const resizeObserver = new ResizeObserver(() => {
     cancelAnimationFrame(resizeFrame);
@@ -484,9 +461,10 @@
   $$('canvas').forEach(canvas => resizeObserver.observe(canvas));
 
   /* ---------- Start ---------- */
-  renderLegend();
-  renderTable('All');
+  renderRiskLegend();
+  renderTable();
   updateModel();
-  drawOrders();
-  drawStalls();
+  drawSpark();
+  drawProgramme();
+  drawRisk();
 })();
