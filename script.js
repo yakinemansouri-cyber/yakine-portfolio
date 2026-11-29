@@ -22,6 +22,7 @@
   const RING_CIRCUMFERENCE = 2 * Math.PI * 52;
   const HEAT_DAYS = 30;
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   const auth = $('auth');
   const app = $('app');
@@ -120,6 +121,20 @@
     if (minutes < 60) return 2;
     if (minutes < 120) return 3;
     return 4;
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const date = DAYS[now.getDay()] + ' ' + pad(now.getDate()) + ' ' + MONTHS[now.getMonth()] + ' ' + now.getFullYear();
+    const time = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    $('clock').textContent = date + ' · ' + time;
+  }
+
+  function savedTime(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    if (isNaN(date.getTime())) return '';
+    return pad(date.getHours()) + ':' + pad(date.getMinutes());
   }
 
   /* ---------- Pickers ---------- */
@@ -587,6 +602,12 @@
       const dateEl = document.createElement('span');
       dateEl.className = 'date';
       dateEl.textContent = DAYS[date.getDay()] + ' ' + date.getDate();
+      const time = savedTime(entry.savedAt);
+      if (time) {
+        const timeEl = document.createElement('small');
+        timeEl.textContent = time;
+        dateEl.appendChild(timeEl);
+      }
 
       const amount = document.createElement('span');
       amount.className = 'amount';
@@ -624,7 +645,9 @@
 
     selectLevel(chosenLevel);
     updateSubjectButtons();
-    $('todayLabel').textContent = todayEntry ? 'Saved — edit and save again' : 'Not logged yet';
+    $('todayLabel').textContent = todayEntry
+      ? 'Saved at ' + (savedTime(todayEntry.savedAt) || 'today') + ' — edit and save again'
+      : 'Not logged yet';
     $('note').placeholder = todayEntry ? 'Edit your line for today…' : 'One line about the session…';
 
     renderNumbers(weekEntries);
@@ -645,7 +668,8 @@
       minutes: minutes,
       level: chosenLevel,
       subjects: chosenSubjects.slice(),
-      note: $('note').value.trim()
+      note: $('note').value.trim(),
+      savedAt: new Date().toISOString()
     };
     saveUsers();
     render();
@@ -745,13 +769,14 @@
   /* ---------- Export CSV ---------- */
   function exportCsv() {
     const keys = Object.keys(current.entries || {}).sort().reverse();
-    const rows = [['Date', 'Minutes', 'Focus', 'Subjects', 'Note']];
+    const rows = [['Date', 'Saved', 'Minutes', 'Focus', 'Subjects', 'Note']];
 
     keys.forEach(key => {
       const entry = current.entries[key];
       const level = LEVELS.find(item => item.key === entry.level);
       rows.push([
         key,
+        entry.savedAt ? new Date(entry.savedAt).toLocaleString() : '',
         String(Number(entry.minutes) || 0),
         level ? level.label : '',
         (entry.subjects || []).join('; '),
@@ -791,6 +816,8 @@
   }
 
   /* ---------- Start ---------- */
+  updateClock();
+  setInterval(updateClock, 1000);
   buildPickers();
   buildHistoryFilter();
   setMode('login');
