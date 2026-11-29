@@ -1,235 +1,89 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Signal — a Business Intelligence mini-project: an early-warning dashboard for student success." />
-  <title>Signal — Student Success Intelligence</title>
+  <meta name="description" content="Signal — a simple Business Intelligence mini-project by Yakine, 2éme LBI." />
+  <title>Signal — see the drop early</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="topbar" id="top">
-    <div class="wrap topbar-inner">
-      <a class="brand" href="#top"><span class="pulse" aria-hidden="true"></span>signal<span class="brand-dot">.</span></a>
-      <span class="brand-tag">BI MINI-PROJECT / 2026</span>
-      <nav class="nav" id="nav" aria-label="Sections">
-        <a href="#overview">Overview</a>
-        <a href="#cohort">Cohort</a>
-        <a href="#model">Risk model</a>
-        <a href="#actions">Actions</a>
-      </nav>
-      <div class="top-actions">
-        <button class="text-btn" id="modeToggle" type="button">night mode</button>
-        <button class="text-btn menu-btn" id="menuToggle" type="button" aria-expanded="false">menu</button>
-      </div>
-    </div>
-  </header>
+  <div class="wrap">
+    <header class="head">
+      <a class="brand" href="#top" aria-label="Signal home">
+        <svg class="mini-mark" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="6" />
+          <path d="M16 62h20l10-28 15 54 13-40 10 14h20" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>signal<span class="dot">.</span></span>
+      </a>
+      <span class="credit">Yakine · 2éme LBI</span>
+    </header>
 
-  <main>
-    <!-- HERO -->
-    <section class="hero wrap">
-      <div class="hero-copy reveal">
-        <p class="eyebrow">Business Intelligence · Yakine · 2éme LBI</p>
-        <h1>Spot the drop<br /><span>before it happens.</span></h1>
-        <p class="lead">Signal brings attendance, grades and submission habits into one early-warning view. It is a small dashboard built to ask a simple question: who needs help before the semester slips away?</p>
-        <p class="disclaimer">The cohort is synthetic and anonymised. No real student records are used in this project.</p>
-        <div class="hero-actions">
-          <a class="btn btn-main" href="#cohort">Explore the cohort <span>→</span></a>
-          <a class="btn btn-line" href="#model">Test an intervention</a>
+    <main>
+      <!-- HERO -->
+      <section class="hero" id="top">
+        <div class="hero-mark" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="4" />
+            <path d="M16 62h20l10-28 15 54 13-40 10 14h20" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
         </div>
-      </div>
 
-      <aside class="hero-panel reveal" aria-label="Cohort snapshot">
-        <div class="panel-top">
-          <span class="live"><i></i> LIVE VIEW</span>
-          <span class="panel-context">March cohort</span>
-        </div>
-        <div class="hero-figure">
-          <span>Students flagged</span>
-          <strong>38</strong>
-          <em>+6 since February</em>
-        </div>
-        <canvas id="heroSpark" class="spark" aria-label="Flagged students trend"></canvas>
-        <div class="signal-lines">
-          <div><span>Attendance</span><i><b style="--w:64%"></b></i><em>64%</em></div>
-          <div><span>On-time work</span><i><b style="--w:78%"></b></i><em>78%</em></div>
-          <div><span>Engagement</span><i><b style="--w:51%"></b></i><em>51%</em></div>
-        </div>
-        <div class="watch-row"><span>Watching now</span><b>ST-047 · ST-112 · ST-189</b></div>
-      </aside>
-    </section>
+        <p class="tag">Business Intelligence / Mini project</p>
+        <h1>See the drop<br /><span>before it lands.</span></h1>
+        <p class="lede">A simple early-warning view of a student cohort. One line, three numbers, one question: who needs help this week?</p>
+        <a class="cta" href="#signal">View the signal <span>↓</span></a>
+      </section>
 
-    <!-- OVERVIEW STRIP -->
-    <div class="wrap stat-strip" id="overview">
-      <div class="reveal"><b data-count="240">0</b><span>students in cohort</span></div>
-      <div class="reveal"><b data-count="38">0</b><span>flagged this month</span></div>
-      <div class="reveal"><b data-count="82" data-suffix="%">0</b><span>model accuracy</span></div>
-      <div class="reveal"><b>6 wks</b><span>average lead time</span></div>
-    </div>
+      <!-- THREE NUMBERS -->
+      <section class="numbers" aria-label="Key figures">
+        <div><strong data-count="240">0</strong><span>students in cohort</span></div>
+        <div><strong data-count="38">0</strong><span>flagged this month</span></div>
+        <div><strong>6 wks</strong><span>average lead time</span></div>
+      </section>
 
-    <!-- COHORT -->
-    <section class="section wrap" id="cohort">
-      <div class="section-head reveal">
-        <span class="section-no">01</span>
-        <div>
-          <h2>The cohort, by programme</h2>
-          <p>Switch programme to focus the chart. Filter the table to see the actual rows behind the numbers.</p>
-        </div>
-      </div>
+      <!-- THE INTERACTIVE PART -->
+      <section class="signal-section" id="signal">
+        <div class="section-label">01 — THE SIGNAL</div>
 
-      <div class="chart-grid">
-        <article class="panel reveal">
-          <div class="panel-head">
-            <div><h3>Risk spread</h3><p class="sub">Students per programme</p></div>
-            <div class="tabs" id="programmeTabs" role="group" aria-label="Programme">
-              <button type="button" data-programme="All" class="active">All</button>
-              <button type="button" data-programme="Finance">Finance</button>
-              <button type="button" data-programme="Marketing">Marketing</button>
-              <button type="button" data-programme="Analytics">Analytics</button>
-              <button type="button" data-programme="Operations">Operations</button>
+        <div class="signal-card">
+          <div class="card-head">
+            <div>
+              <h2>One line tells the story.</h2>
+              <p>Move the lever. The line bends.</p>
             </div>
+            <span class="badge" id="badge">CURRENT SETUP</span>
           </div>
-          <div class="chart-frame"><canvas id="programmeChart" aria-label="Risk spread by programme"></canvas></div>
-          <div class="chart-key">
-            <span><i class="key-stable"></i>Stable</span>
-            <span><i class="key-watch"></i>Watch</span>
-            <span><i class="key-risk"></i>At risk</span>
-          </div>
-        </article>
 
-        <article class="panel reveal">
-          <div class="panel-head"><div><h3>Overall split</h3><p class="sub">Whole cohort</p></div></div>
-          <div class="donut-wrap">
-            <div class="donut-frame"><canvas id="riskChart" aria-label="Risk distribution"></canvas></div>
-            <div class="donut-centre"><strong>240</strong><span>students</span></div>
+          <div class="chart-box">
+            <canvas id="riskLine" aria-label="Weekly risk line with support applied"></canvas>
           </div>
-          <ul class="legend" id="riskLegend"></ul>
-        </article>
-      </div>
 
-      <article class="panel table-panel reveal">
-        <div class="panel-head table-head">
-          <div><h3>Student watchlist</h3><p class="sub">Anonymised IDs, sorted by risk score</p></div>
-          <div class="chips" id="statusChips" role="group" aria-label="Risk status">
-            <button type="button" data-status="All" class="active">All</button>
-            <button type="button" data-status="At risk">At risk</button>
-            <button type="button" data-status="Watch">Watch</button>
-            <button type="button" data-status="Stable">Stable</button>
+          <div class="lever">
+            <label for="support">Support level <output id="supportOut">2</output></label>
+            <input type="range" id="support" min="0" max="5" value="2" step="1" />
+            <div class="scale"><span>none</span><span>maximum</span></div>
           </div>
+
+          <p class="readout" id="readout">At support level 2, the flagged count settles at 38.</p>
         </div>
-        <div class="table-scroll">
-          <table>
-            <thead><tr><th>ID</th><th>Programme</th><th>Attendance</th><th>Avg grade</th><th>Work in</th><th>Score</th><th>Status</th></tr></thead>
-            <tbody id="tableBody"></tbody>
-          </table>
-        </div>
-        <p class="table-foot" id="tableFoot"></p>
-      </article>
-    </section>
+      </section>
 
-    <!-- RISK MODEL -->
-    <section class="section band" id="model">
-      <div class="section-head reveal">
-        <span class="section-no">02</span>
-        <div>
-          <h2>A small risk model</h2>
-          <p>Three support levers. Move them to see how the flagged count changes. This is a teaching model, not a real prediction.</p>
-        </div>
-      </div>
+      <!-- END -->
+      <section class="end">
+        <p>Small project. Clear signal.</p>
+        <a href="#top">Back to the top ↑</a>
+      </section>
+    </main>
 
-      <div class="model-grid">
-        <article class="panel controls reveal">
-          <div class="panel-head"><h3>Support levers</h3></div>
+    <footer class="foot">
+      <span>signal<span class="dot">.</span></span>
+      <span>HTML · CSS · JavaScript</span>
+      <span>2026</span>
+    </footer>
+  </div>
 
-          <div class="control">
-            <div class="control-line"><label for="checkInput">Weekly check-ins</label><output id="checkOut">3</output></div>
-            <input type="range" id="checkInput" min="0" max="10" value="3" step="1" />
-            <div class="scale"><span>none</span><span>10 per week</span></div>
-          </div>
-
-          <div class="control">
-            <div class="control-line"><label for="tutorInput">Tutoring hours</label><output id="tutorOut">2</output></div>
-            <input type="range" id="tutorInput" min="0" max="8" value="2" step="1" />
-            <div class="scale"><span>0 h</span><span>8 h</span></div>
-          </div>
-
-          <div class="control">
-            <div class="control-line"><label for="reminderInput">Reminder cadence</label><output id="reminderOut">1</output></div>
-            <input type="range" id="reminderInput" min="0" max="4" value="1" step="1" />
-            <div class="scale"><span>none</span><span>4 per week</span></div>
-          </div>
-
-          <button class="btn btn-line btn-wide" id="resetBtn" type="button">Restore starting values</button>
-        </article>
-
-        <article class="panel forecast reveal">
-          <div class="panel-head">
-            <div><h3>Modelled outcome</h3><p class="sub">Next six weeks</p></div>
-            <span class="stamp" id="modelStamp">CURRENT SETUP</span>
-          </div>
-          <div class="result-row">
-            <div><span>Flagged students</span><strong id="resultFlagged">0</strong></div>
-            <div><span>Expected pass rate</span><strong id="resultPass">0%</strong></div>
-            <div><span>Interventions</span><strong id="resultActions">0</strong></div>
-          </div>
-          <div class="chart-frame"><canvas id="modelChart" aria-label="Baseline compared with your setup"></canvas></div>
-          <p class="caption">Grey = current setup. Coral = your version.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- ACTIONS -->
-    <section class="section wrap" id="actions">
-      <div class="section-head reveal">
-        <span class="section-no">03</span>
-        <div>
-          <h2>What to do with it</h2>
-          <p>A dashboard is only useful if someone acts on it. These are the three notes I would bring to a meeting.</p>
-        </div>
-      </div>
-
-      <div class="action-grid">
-        <article class="action-card reveal">
-          <span class="action-no">A</span>
-          <h3>Start with the top six</h3>
-          <p>Six students carry almost a third of the risk score. A short conversation in week one is cheaper than a rescue in week ten.</p>
-        </article>
-        <article class="action-card reveal">
-          <span class="action-no">B</span>
-          <h3>Tutoring beats reminders</h3>
-          <p>In this model, extra tutoring hours move the flagged count more than nudges or check-ins. Spend time before sending messages.</p>
-        </article>
-        <article class="action-card reveal">
-          <span class="action-no">C</span>
-          <h3>Do not call it a prediction</h3>
-          <p>The score is a flag for a human to review, not a verdict. A student behind on submissions may simply be working.</p>
-        </article>
-      </div>
-
-      <div class="brief reveal">
-        <span class="brief-label">GENERATED BRIEF · updates with the sliders</span>
-        <p id="briefText">Move a slider to generate the brief.</p>
-        <button class="btn btn-line" id="copyBrief" type="button">Copy brief</button>
-      </div>
-    </section>
-
-    <section class="closing wrap">
-      <p class="eyebrow">End of project</p>
-      <h2>Early signals, small decisions.</h2>
-      <p>Built by Yakine, 2éme LBI. HTML, CSS and JavaScript only — no chart library, no data software.</p>
-      <a class="btn btn-main" href="#top">Back to the top ↑</a>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <a class="brand" href="#top"><span class="pulse"></span>signal<span class="brand-dot">.</span></a>
-      <p>index.html · style.css · script.js</p>
-      <p>Yakine / 2éme LBI · 2026</p>
-    </div>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>
 </body>
 </html>
