@@ -3,89 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="clean.check — a tiny browser-based data quality checker by Yakine, 2éme LBI." />
-  <title>clean.check — find the cracks in your data</title>
+  <meta name="description" content="Story Dice — three dice, one story seed, ten quiet minutes. A tiny writing tool by Yakine, 2éme LBI." />
+  <title>story.dice — roll a story, then write</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="wrap">
     <header class="head">
-      <a class="brand" href="#top"><span class="mark" aria-hidden="true">✓</span><span>clean<span class="dot">.</span>check</span></a>
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true">⚄</span><span>story<span class="dot">.</span>dice</span></a>
       <span class="credit">Yakine · 2éme LBI</span>
     </header>
 
     <main>
       <!-- HERO -->
       <section class="hero" id="top">
-        <p class="tag">Business Intelligence / Mini tool</p>
-        <h1>Paste data.<br /><span>Find the cracks.</span></h1>
-        <p class="lede">A two-minute data-quality check. It spots missing values, duplicate rows and weak columns before you build a single chart.</p>
+        <p class="tag">A tiny writing tool / 2éme LBI</p>
+        <h1>Roll a story.<br /><span>Then write.</span></h1>
+        <p class="lede">Three dice. One sentence. Ten quiet minutes. Built for authors who stare at blank pages.</p>
       </section>
 
-      <!-- INPUT -->
-      <section class="tool" aria-label="CSV checker">
-        <div class="tool-head">
-          <div>
-            <h2>Check a CSV</h2>
-            <p>Comma, semicolon or tab separated. Nothing leaves your browser.</p>
-          </div>
-          <button class="ghost" id="example" type="button">Use example</button>
+      <!-- DICE -->
+      <section class="dice-section" aria-label="Story dice">
+        <div class="dice">
+          <button class="die" type="button" data-die="who" aria-label="Reroll the who die">
+            <span class="face"><span class="pips" aria-hidden="true"></span></span>
+            <span class="die-label">WHO</span>
+            <strong class="die-value" id="whoValue">—</strong>
+            <span class="reroll">click to reroll ↻</span>
+          </button>
+
+          <button class="die" type="button" data-die="where" aria-label="Reroll the where die">
+            <span class="face"><span class="pips" aria-hidden="true"></span></span>
+            <span class="die-label">WHERE</span>
+            <strong class="die-value" id="whereValue">—</strong>
+            <span class="reroll">click to reroll ↻</span>
+          </button>
+
+          <button class="die" type="button" data-die="problem" aria-label="Reroll the problem die">
+            <span class="face"><span class="pips" aria-hidden="true"></span></span>
+            <span class="die-label">PROBLEM</span>
+            <strong class="die-value" id="problemValue">—</strong>
+            <span class="reroll">click to reroll ↻</span>
+          </button>
         </div>
 
-        <textarea id="csv" spellcheck="false" placeholder="student,attendance,grade&#10;ST-01,92,14&#10;ST-02,78,&#10;ST-03,,11"></textarea>
-
-        <div class="actions">
-          <label class="upload">Load .csv<input type="file" id="file" accept=".csv,text/csv,text/plain" /></label>
-          <button class="ghost" id="clear" type="button">Clear</button>
-          <span class="status" id="status" role="status">Waiting for data</span>
-        </div>
+        <button class="roll" id="roll" type="button">Roll all three <span>↻</span></button>
       </section>
 
-      <!-- SCORE -->
-      <section class="result" id="result" hidden>
-        <div class="score-wrap">
-          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-            <circle class="ring-bg" cx="60" cy="60" r="52" />
-            <circle class="ring-fill" id="ring" cx="60" cy="60" r="52" />
-          </svg>
-          <div class="score"><strong id="score">0</strong><span>/ 100</span></div>
-        </div>
-        <div class="verdict">
-          <span class="label">VERDICT</span>
-          <h3 id="verdictTitle">—</h3>
-          <p id="verdictText"></p>
-        </div>
-      </section>
-
-      <!-- NUMBERS -->
-      <section class="metrics" id="metrics" hidden aria-label="Data summary">
-        <div><strong id="rows">0</strong><span>data rows</span></div>
-        <div><strong id="cols">0</strong><span>columns</span></div>
-        <div><strong id="missing">0</strong><span>empty cells</span></div>
-        <div><strong id="dupes">0</strong><span>duplicate rows</span></div>
-      </section>
-
-      <!-- COLUMN HEALTH -->
-      <section class="columns" id="columnsSection" hidden>
-        <div class="section-label">COLUMN HEALTH</div>
-        <div id="columns"></div>
-      </section>
-
-      <!-- FIX LIST -->
-      <section class="issues" id="issuesSection" hidden>
-        <div class="section-label">WHAT TO FIX FIRST</div>
-        <ol id="issues"></ol>
+      <!-- SEED -->
+      <section class="seed" id="seedSection">
+        <span class="label">YOUR STORY SEED</span>
+        <p id="seed">—</p>
+        <button class="write" id="write" type="button">Write for 10 minutes <span>→</span></button>
       </section>
     </main>
 
     <footer class="foot">
-      <span>clean.check · Yakine · 2éme LBI</span>
+      <span>story.dice · Yakine · 2éme LBI</span>
       <span>HTML · CSS · JavaScript</span>
-      <span>Nothing leaves your browser</span>
+      <span>No accounts. No cloud.</span>
     </footer>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- FOCUS MODE -->
+  <div class="focus" id="focus" hidden>
+    <div class="focus-head">
+      <span>STORY DICE / DRAFT</span>
+      <div class="focus-actions">
+        <strong id="timer">10:00</strong>
+        <button class="ghost" id="resetTimer" type="button">Reset</button>
+        <button class="ghost" id="closeFocus" type="button">Close</button>
+      </div>
+    </div>
+    <textarea id="draft" spellcheck="true" placeholder="Start anywhere. The first line does not have to be good."></textarea>
+    <div class="focus-foot">
+      <span id="wordCount">0 words</span>
+      <span id="savedNote">Saved in this browser</span>
+    </div>
+  </div>
+
   <script src="script.js"></script>
 </body>
 </html>

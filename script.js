@@ -1,301 +1,201 @@
-/* clean.check — a tiny CSV quality checker. Everything runs in the browser. */
+/* story.dice — roll a story seed, then write it in a quiet ten-minute page. */
 
 (function () {
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const csv = $('csv');
-  const file = $('file');
-  const status = $('status');
-  const scoreEl = $('score');
-  const ring = $('ring');
-  const sections = ['result', 'metrics', 'columnsSection', 'issuesSection'].map($);
-  const CIRCUMFERENCE = 2 * Math.PI * 52;
-  ring.style.strokeDasharray = String(CIRCUMFERENCE);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let debounce;
-  let toastTimer;
+  const WORDS = {
+    who: [
+      'a retired astronaut', 'a night-shift nurse', 'a runaway chef',
+      'a shy magician', 'the last bus driver', 'a bored librarian',
+      'a teenage cartographer', 'a disgraced referee'
+    ],
+    where: [
+      'in a flooded library', 'on the last train north', 'under a burnt-out stadium',
+      'in a village with no clocks', 'inside a closed cinema', 'at a border checkpoint',
+      'on an island made of salt', 'in a hotel with no guests'
+    ],
+    problem: [
+      'finds a letter they never sent', 'must return a stolen moon',
+      'hears a song nobody else knows', 'has one hour to confess',
+      'discovers a map drawn by their future self', 'is asked to identify a body that looks like them',
+      'must keep the secret that saves the town', 'cannot remember the day their sister left'
+    ]
+  };
 
-  /* ---------- Helpers ---------- */
-  function escapeHtml(text) {
-    return String(text).replace(/[&<>"']/g, ch => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    })[ch]);
+  const PIPS = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
+  const KEYS = ['who', 'where', 'problem'];
+  const state = { who: '', where: '', problem: '' };
+  const timers = {};
+
+  const seedEl = $('seed');
+  seedEl.setAttribute('aria-live', 'polite');
+
+  /* Fill each dice face with nine pip slots. */
+  document.querySelectorAll('.pips').forEach(pips => {
+    for (let i = 0; i < 9; i++) pips.appendChild(document.createElement('i'));
+  });
+
+  function pick(list, current) {
+    if (list.length < 2) return list[0];
+    let next = current;
+    while (next === current) next = list[Math.floor(Math.random() * list.length)];
+    return next;
   }
 
-  function delimiterName(char) {
-    return ({ ',': 'comma', ';': 'semicolon', '\t': 'tab', '|': 'pipe' })[char] || char;
+  function capitalise(text) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
   }
 
-  function show(message) {
-    const toast = $('toast');
-    toast.textContent = message;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
-  }
+  function setDie(key, value, animate) {
+    const die = document.querySelector('.die[data-die="' + key + '"]');
+    $(key + 'Value').textContent = value;
 
-  /* ---------- CSV parsing ---------- */
-  function detectDelimiter(text) {
-    const line = text.split(/\r?\n/).find(row => row.trim()) || '';
-    let best = { char: ',', count: -1 };
-
-    [',', ';', '\t', '|'].forEach(char => {
-      let count = 0;
-      let quoted = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (quoted && line[i + 1] === '"') i++;
-          else quoted = !quoted;
-        } else if (!quoted && ch === char) {
-          count++;
-        }
-      }
-      if (count > best.count) best = { char, count };
+    const face = 1 + Math.floor(Math.random() * 6);
+    const active = PIPS[face];
+    Array.from(die.querySelectorAll('.pips i')).forEach((pip, index) => {
+      pip.classList.toggle('on', active.indexOf(index) !== -1);
     });
 
-    return best.count > 0 ? best.char : ',';
-  }
-
-  function parseCSV(text, delimiter) {
-    const rows = [];
-    let row = [];
-    let field = '';
-    let quoted = false;
-
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-
-      if (quoted) {
-        if (ch === '"') {
-          if (text[i + 1] === '"') { field += '"'; i++; }
-          else quoted = false;
-        } else {
-          field += ch;
-        }
-        continue;
-      }
-
-      if (ch === '"') { quoted = true; continue; }
-      if (ch === delimiter) { row.push(field.trim()); field = ''; continue; }
-
-      if (ch === '\n' || ch === '\r') {
-        if (ch === '\r' && text[i + 1] === '\n') i++;
-        row.push(field.trim());
-        if (row.some(cell => cell !== '')) rows.push(row);
-        row = [];
-        field = '';
-        continue;
-      }
-
-      field += ch;
+    if (animate && !reduced) {
+      die.classList.add('rolling');
+      clearTimeout(timers[key]);
+      timers[key] = setTimeout(() => die.classList.remove('rolling'), 400);
     }
-
-    row.push(field.trim());
-    if (row.some(cell => cell !== '')) rows.push(row);
-    return rows;
   }
 
-  /* ---------- Analysis ---------- */
-  function analyse(value) {
-    const text = value.replace(/^\uFEFF/, '').trim();
-    if (!text) return null;
+  function rollOne(key, animate) {
+    const next = pick(WORDS[key], state[key]);
+    state[key] = next;
+    setDie(key, next, animate !== false);
+  }
 
-    const delimiter = detectDelimiter(text);
-    const rows = parseCSV(text, delimiter);
-    if (rows.length < 2) return { tooShort: true };
+  function updateSeed() {
+    seedEl.textContent = capitalise(state.who) + ' ' + state.where + ' ' + state.problem + '.';
+  }
 
-    const width = Math.max.apply(null, rows.map(row => row.length));
-    const counts = {};
-    const headers = Array.from({ length: width }, (_, i) => {
-      const base = rows[0][i] || 'Column ' + (i + 1);
-      counts[base] = (counts[base] || 0) + 1;
-      return counts[base] > 1 ? base + ' (' + counts[base] + ')' : base;
+  function rollAll(animate) {
+    KEYS.forEach(key => rollOne(key, animate));
+    updateSeed();
+  }
+
+  document.querySelectorAll('.die').forEach(die => {
+    die.addEventListener('click', () => {
+      rollOne(die.dataset.die, true);
+      updateSeed();
     });
-    const data = rows.slice(1).map(row =>
-      Array.from({ length: width }, (_, i) => (row[i] || '').trim())
-    );
+  });
 
-    let missing = 0;
-    const seenRows = new Set();
-    let dupes = 0;
+  $('roll').addEventListener('click', () => rollAll(true));
 
-    data.forEach(row => {
-      row.forEach(cell => { if (!cell) missing++; });
-      const key = JSON.stringify(row);
-      if (seenRows.has(key)) dupes++;
-      else seenRows.add(key);
-    });
+  /* ---------- Focus mode ---------- */
+  const focus = $('focus');
+  const draft = $('draft');
+  const timerEl = $('timer');
+  const wordCount = $('wordCount');
+  const savedNote = $('savedNote');
+  const STORAGE_KEY = 'story-dice-draft';
+  const FULL_TIME = 10 * 60;
 
-    const columns = headers.map((name, index) => {
-      const values = data.map(row => row[index]).filter(Boolean);
-      const completeness = data.length ? Math.round((values.length / data.length) * 100) : 0;
-      const numericCount = values.filter(v =>
-        Number.isFinite(Number(v.replace(/,/g, '')))
-      ).length;
-      const isNumber = values.length > 0 && numericCount / values.length >= 0.8;
-      const unique = new Set(values.map(v => v.toLowerCase())).size;
-      let type = 'text';
-      if (!values.length) type = 'empty';
-      else if (isNumber) type = 'number';
-      else if (unique <= Math.min(8, Math.max(1, values.length * 0.4))) type = 'category';
+  let remaining = FULL_TIME;
+  let timerId = null;
+  let saveTimer = null;
 
-      return { name, completeness, type };
-    });
-
-    const totalCells = data.length * width;
-    const missingRate = totalCells ? missing / totalCells : 1;
-    const dupeRate = data.length ? dupes / data.length : 0;
-    const weakPenalty = columns.filter(col => col.completeness < 60).length * 4;
-    const raw = 100 - missingRate * 60 - dupeRate * 40 - weakPenalty;
-    const score = Math.max(0, Math.min(100, Math.round(raw)));
-
-    return { delimiter, headers, data, width, missing, dupes, columns, score };
+  function formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const rest = seconds % 60;
+    return minutes + ':' + String(rest).padStart(2, '0');
   }
 
-  function verdictFor(score) {
-    if (score >= 92) return ['Ready to chart.', 'Only tiny gaps. You can move straight to the visual.'];
-    if (score >= 75) return ['Usable, with gaps.', 'A few holes to close first — nothing a short cleanup cannot fix.'];
-    if (score >= 50) return ['Fix it before charts.', 'Missing values and repeats will distort anything you build on top.'];
-    return ['Too noisy.', 'Start again from the source. This file needs structural cleanup.'];
+  function renderTimer() {
+    timerEl.textContent = formatTime(remaining);
   }
 
-  function issueList(report) {
-    const list = [];
-    if (report.missing) list.push('<strong>' + report.missing + '</strong> empty cells. Fill them or drop the affected rows.');
-    if (report.dupes) list.push('<strong>' + report.dupes + '</strong> duplicate row' + (report.dupes > 1 ? 's' : '') + '. Remove them before aggregating.');
-    report.columns.filter(col => col.completeness < 80).slice(0, 2).forEach(col =>
-      list.push('Column <strong>' + escapeHtml(col.name) + '</strong> is only ' + col.completeness + '% complete.')
-    );
-    if (report.columns.length && report.columns.every(col => col.type !== 'number'))
-      list.push('No numeric column found. Charts will be limited until you add one.');
-    if (!list.length) list.push('Nothing major. This data is ready for a chart.');
-    return list;
+  function stopTimer() {
+    if (timerId) clearInterval(timerId);
+    timerId = null;
   }
 
-  /* ---------- Rendering ---------- */
-  function hideAll() {
-    sections.forEach(section => { section.hidden = true; });
+  function startTimer() {
+    if (timerId || remaining <= 0) return;
+    timerId = setInterval(() => {
+      remaining--;
+      renderTimer();
+      if (remaining <= 0) {
+        stopTimer();
+        savedNote.textContent = 'Time is up — keep writing if you want.';
+      }
+    }, 1000);
   }
 
-  function render(report) {
-    hideAll();
+  function countWords(text) {
+    const matches = text.trim().match(/\S+/g);
+    return matches ? matches.length : 0;
+  }
 
-    if (!report) {
-      status.textContent = 'Waiting for data';
-      return;
+  function renderWordCount() {
+    wordCount.textContent = countWords(draft.value) + ' words';
+  }
+
+  function saveDraft() {
+    try {
+      localStorage.setItem(STORAGE_KEY, draft.value);
+      savedNote.textContent = 'Saved in this browser';
+    } catch (error) {
+      savedNote.textContent = 'Browser storage unavailable';
     }
-    if (report.tooShort) {
-      status.textContent = 'Add a header and one data row';
-      return;
-    }
-
-    status.textContent = 'Analysed ' + report.data.length + ' rows · ' +
-      report.width + ' columns · ' + delimiterName(report.delimiter) + ' separated';
-
-    $('result').hidden = false;
-    $('metrics').hidden = false;
-    $('columnsSection').hidden = false;
-    $('issuesSection').hidden = false;
-
-    scoreEl.textContent = String(report.score);
-    ring.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - report.score / 100));
-    ring.style.stroke = report.score >= 85 ? 'var(--good)' : report.score >= 60 ? 'var(--accent)' : '#b23a2a';
-
-    const verdict = verdictFor(report.score);
-    $('verdictTitle').textContent = verdict[0];
-    $('verdictText').textContent = verdict[1];
-
-    $('rows').textContent = report.data.length.toLocaleString();
-    $('cols').textContent = String(report.width);
-    $('missing').textContent = report.missing.toLocaleString();
-    $('dupes').textContent = report.dupes.toLocaleString();
-
-    const columnBox = $('columns');
-    columnBox.replaceChildren();
-    report.columns.forEach(col => {
-      const row = document.createElement('div');
-      row.className = 'col';
-
-      const name = document.createElement('span');
-      name.className = 'col-name';
-      name.textContent = col.name;
-      name.title = col.name;
-
-      const bar = document.createElement('div');
-      bar.className = 'col-bar';
-      const fill = document.createElement('i');
-      fill.style.width = col.completeness + '%';
-      if (col.completeness >= 80) fill.classList.add('ok');
-      bar.appendChild(fill);
-
-      const type = document.createElement('span');
-      type.className = 'col-type';
-      type.textContent = col.type + ' · ' + col.completeness + '%';
-
-      row.append(name, bar, type);
-      columnBox.appendChild(row);
-    });
-
-    const issueBox = $('issues');
-    issueBox.replaceChildren();
-    issueList(report).forEach(text => {
-      const li = document.createElement('li');
-      li.innerHTML = text;
-      issueBox.appendChild(li);
-    });
   }
 
-  function run(value) {
-    render(analyse(value));
+  try {
+    draft.value = localStorage.getItem(STORAGE_KEY) || '';
+  } catch (error) {
+    savedNote.textContent = 'Browser storage unavailable';
+  }
+  renderWordCount();
+
+  draft.addEventListener('input', () => {
+    renderWordCount();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveDraft, 350);
+  });
+
+  function openFocus() {
+    focus.hidden = false;
+    startTimer();
+    renderWordCount();
+    setTimeout(() => draft.focus(), 30);
   }
 
-  /* ---------- Events ---------- */
-  const EXAMPLE = [
-    'student;attendance;grade;submitted',
-    'ST-01;92;14;yes',
-    'ST-02;78;;yes',
-    'ST-03;64;11;no',
-    'ST-04;88;13;yes',
-    'ST-04;88;13;yes',
-    'ST-05;;9;no',
-    'ST-06;71;12;yes',
-    'ST-07;95;15;yes',
-    'ST-08;59;;no'
-  ].join('\n');
+  function closeFocus() {
+    stopTimer();
+    focus.hidden = true;
+    saveDraft();
+  }
 
-  csv.addEventListener('input', () => {
-    clearTimeout(debounce);
-    debounce = setTimeout(() => run(csv.value), 180);
+  $('write').addEventListener('click', openFocus);
+  $('closeFocus').addEventListener('click', closeFocus);
+  $('resetTimer').addEventListener('click', () => {
+    remaining = FULL_TIME;
+    renderTimer();
+    savedNote.textContent = 'Saved in this browser';
+    if (!focus.hidden) startTimer();
   });
 
-  $('example').addEventListener('click', () => {
-    csv.value = EXAMPLE;
-    run(csv.value);
-    show('Example loaded — semicolon separated');
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !focus.hidden) closeFocus();
   });
 
-  $('clear').addEventListener('click', () => {
-    csv.value = '';
-    file.value = '';
-    run('');
-    show('Cleared');
-    csv.focus();
-  });
-
-  file.addEventListener('change', event => {
-    const chosen = event.target.files[0];
-    if (!chosen) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      csv.value = String(reader.result || '');
-      run(csv.value);
-      show(chosen.name + ' loaded');
-    };
-    reader.onerror = () => show('Could not read that file');
-    reader.readAsText(chosen);
-  });
-
-  run('');
+  /* First roll. */
+  rollAll(false);
+  renderTimer();
 })();
