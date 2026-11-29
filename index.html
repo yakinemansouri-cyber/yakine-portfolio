@@ -3,87 +3,100 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Signal — a simple Business Intelligence mini-project by Yakine, 2éme LBI." />
-  <title>Signal — see the drop early</title>
+  <meta name="description" content="Yakine — Business Intelligence student, 2éme LBI. Portfolio and selected work." />
+  <title>Yakine — BI student portfolio</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="wrap">
     <header class="head">
-      <a class="brand" href="#top" aria-label="Signal home">
-        <svg class="mini-mark" viewBox="0 0 120 120" aria-hidden="true">
-          <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="6" />
-          <path d="M16 62h20l10-28 15 54 13-40 10 14h20" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <span>signal<span class="dot">.</span></span>
-      </a>
-      <span class="credit">Yakine · 2éme LBI</span>
+      <a class="brand" href="#top"><span class="monogram">Y</span><span>yakine<span class="dot">.</span></span></a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
     </header>
 
     <main>
       <!-- HERO -->
       <section class="hero" id="top">
-        <div class="hero-mark" aria-hidden="true">
-          <svg viewBox="0 0 120 120">
-            <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="4" />
-            <path d="M16 62h20l10-28 15 54 13-40 10 14h20" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+        <div class="hero-letter" aria-hidden="true">Y</div>
+        <p class="tag">2éme LBI · Business Intelligence</p>
+        <h1>Hi, I'm Yakine.<br /><span>I make data readable.</span></h1>
+        <p class="lede">Second-year Business Intelligence student. I like clean dashboards, honest charts, and projects you can explain in a minute.</p>
+        <a class="cta" href="#work">See my work <span>↓</span></a>
+      </section>
+
+      <!-- WHAT I DO -->
+      <section class="skills" aria-label="What I do">
+        <div class="skill">
+          <span>01</span>
+          <h3>Prepare</h3>
+          <p>Clean the rows. Fix the types. Remove the noise before anyone sees a chart.</p>
         </div>
-
-        <p class="tag">Business Intelligence / Mini project</p>
-        <h1>See the drop<br /><span>before it lands.</span></h1>
-        <p class="lede">A simple early-warning view of a student cohort. One line, three numbers, one question: who needs help this week?</p>
-        <a class="cta" href="#signal">View the signal <span>↓</span></a>
-      </section>
-
-      <!-- THREE NUMBERS -->
-      <section class="numbers" aria-label="Key figures">
-        <div><strong data-count="240">0</strong><span>students in cohort</span></div>
-        <div><strong data-count="38">0</strong><span>flagged this month</span></div>
-        <div><strong>6 wks</strong><span>average lead time</span></div>
-      </section>
-
-      <!-- THE INTERACTIVE PART -->
-      <section class="signal-section" id="signal">
-        <div class="section-label">01 — THE SIGNAL</div>
-
-        <div class="signal-card">
-          <div class="card-head">
-            <div>
-              <h2>One line tells the story.</h2>
-              <p>Move the lever. The line bends.</p>
-            </div>
-            <span class="badge" id="badge">CURRENT SETUP</span>
-          </div>
-
-          <div class="chart-box">
-            <canvas id="riskLine" aria-label="Weekly risk line with support applied"></canvas>
-          </div>
-
-          <div class="lever">
-            <label for="support">Support level <output id="supportOut">2</output></label>
-            <input type="range" id="support" min="0" max="5" value="2" step="1" />
-            <div class="scale"><span>none</span><span>maximum</span></div>
-          </div>
-
-          <p class="readout" id="readout">At support level 2, the flagged count settles at 38.</p>
+        <div class="skill">
+          <span>02</span>
+          <h3>Build</h3>
+          <p>Turn the cleaned data into one view that answers the actual question.</p>
+        </div>
+        <div class="skill">
+          <span>03</span>
+          <h3>Explain</h3>
+          <p>End with a sentence a human can use, not just a dashboard full of numbers.</p>
         </div>
       </section>
 
-      <!-- END -->
-      <section class="end">
-        <p>Small project. Clear signal.</p>
-        <a href="#top">Back to the top ↑</a>
+      <!-- WORK -->
+      <section class="section" id="work">
+        <div class="section-label">01 — SELECTED WORK</div>
+        <a class="project" href="#contact">
+          <span class="project-no">01</span>
+          <h2>Customer sales overview</h2>
+          <p>A tidy sales dashboard with revenue trends, product mix and a simple filter.</p>
+          <em>↗</em>
+        </a>
+        <a class="project" href="#contact">
+          <span class="project-no">02</span>
+          <h2>Student survey analysis</h2>
+          <p>Cleaned 400 responses and turned them into three findings worth presenting.</p>
+          <em>↗</em>
+        </a>
+        <a class="project" href="#contact">
+          <span class="project-no">03</span>
+          <h2>This portfolio</h2>
+          <p>Built from scratch with HTML, CSS and JavaScript. No framework, no template.</p>
+          <em>↗</em>
+        </a>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="section" id="about">
+        <div class="section-label">02 — ABOUT</div>
+        <p class="about-copy">I'm Yakine, a 2éme LBI student who likes the part of BI before the charts: asking what the data is actually for. My projects are small on purpose, finished, and easy to walk through.</p>
+        <div class="tags">
+          <span>Excel</span><span>SQL basics</span><span>Power BI</span>
+          <span>HTML</span><span>CSS</span><span>JavaScript</span>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section class="section contact" id="contact">
+        <div class="section-label">03 — CONTACT</div>
+        <h2>Let's talk data.</h2>
+        <a class="email" href="mailto:yakine.mansouri@polytechnicien.tn">yakine.mansouri@polytechnicien.tn</a>
+        <button class="copy" id="copyEmail" type="button">Copy email</button>
       </section>
     </main>
 
     <footer class="foot">
-      <span>signal<span class="dot">.</span></span>
-      <span>HTML · CSS · JavaScript</span>
-      <span>2026</span>
+      <a class="brand" href="#top"><span class="monogram">Y</span><span>yakine<span class="dot">.</span></span></a>
+      <span>2éme LBI · 2026</span>
+      <a href="#top">Back to top ↑</a>
     </footer>
   </div>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>
 </body>
 </html>
