@@ -26,15 +26,27 @@
         <h1>Log the work.<br /><span>See the line.</span></h1>
         <p class="lede">A quiet place to record study sessions, keep a streak and watch the hours add up. Nothing is shared.</p>
 
-        <form class="auth-card" id="authForm">
-          <label><span>Email</span><input id="email" type="email" autocomplete="email" placeholder="you@example.com" /></label>
-          <label>
-            <span>Password <button class="show" id="showPassword" type="button">Show</button></span>
-            <input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters" />
-          </label>
-          <button type="submit" id="authSubmit">Enter</button>
-          <p class="auth-note" id="authNote" role="status">Already have a log? Enter your email and password.</p>
-        </form>
+        <div class="card-stage">
+          <form class="auth-card" id="authForm">
+            <div class="card-top">
+              <span id="cardKind">FOCUSLINE / MEMBER ACCESS</span>
+              <span class="serial">FL—027</span>
+            </div>
+            <div class="stripe" aria-hidden="true"></div>
+            <div class="card-body">
+              <div class="chip" aria-hidden="true">Y</div>
+              <div class="fields">
+                <label><span>Email</span><input id="email" type="email" autocomplete="email" placeholder="you@example.com" /></label>
+                <label>
+                  <span>Password <button class="show" id="showPassword" type="button">Show</button></span>
+                  <input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters" />
+                </label>
+              </div>
+            </div>
+            <button type="submit" id="authSubmit">Enter <span aria-hidden="true">→</span></button>
+            <p class="auth-note" id="authNote" role="status">Already have a log? Enter your email and password.</p>
+          </form>
+        </div>
 
         <button class="link" id="toggleMode" type="button">New here? Create a log</button>
         <p class="privacy">Saved in this browser only. This is a local demo login, not a secure account.</p>

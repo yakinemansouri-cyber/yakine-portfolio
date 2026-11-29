@@ -19,6 +19,8 @@
 
   const auth = $('auth');
   const app = $('app');
+  const authCard = document.querySelector('.auth-card');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let users = load(USERS_KEY, {});
   let session = load(SESSION_KEY, null);
   let current = null;
@@ -151,11 +153,27 @@
       ? 'Already have a log? Enter your email and password.'
       : 'Choose an email and a password to start.';
     note.classList.remove('error');
+    $('cardKind').textContent = mode === 'login' ? 'FOCUSLINE / MEMBER ACCESS' : 'FOCUSLINE / NEW MEMBER';
     $('password').type = 'password';
     $('showPassword').textContent = 'Show';
+    authCard.classList.remove('accepted');
   }
 
   $('toggleMode').addEventListener('click', () => setMode(mode === 'login' ? 'register' : 'login'));
+
+  if (!reduced) {
+    authCard.addEventListener('pointermove', event => {
+      const rect = authCard.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      authCard.style.setProperty('--ry', (x * 12).toFixed(2) + 'deg');
+      authCard.style.setProperty('--rx', (-y * 9).toFixed(2) + 'deg');
+    });
+    authCard.addEventListener('pointerleave', () => {
+      authCard.style.setProperty('--rx', '0deg');
+      authCard.style.setProperty('--ry', '0deg');
+    });
+  }
 
   $('showPassword').addEventListener('click', () => {
     const input = $('password');
@@ -196,7 +214,13 @@
     session = email;
     saveSession();
     $('password').value = '';
-    showApp();
+
+    if (reduced) {
+      showApp();
+      return;
+    }
+    authCard.classList.add('accepted');
+    setTimeout(showApp, 430);
   });
 
   $('logout').addEventListener('click', () => {
