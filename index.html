@@ -84,11 +84,41 @@
           <input class="note-input" id="note" type="text" maxlength="140" placeholder="One line about the session…" />
         </section>
 
-        <!-- NUMBERS -->
-        <section class="numbers" aria-label="Study summary">
-          <div><strong id="streak">0</strong><span>day streak</span></div>
-          <div><strong id="hours">0h</strong><span>this week</span></div>
-          <div><strong id="sessions">0</strong><span>sessions</span></div>
+        <!-- POMODORO -->
+        <section class="card timer-card">
+          <div class="card-head"><h2>Focus timer</h2><span class="legend" id="timerStatus">FOCUS / 25</span></div>
+          <div class="timer-body">
+            <div class="timer-display" id="timerDisplay" role="timer" aria-live="polite">25:00</div>
+            <div class="timer-actions">
+              <button id="timerStart" type="button">Start</button>
+              <button class="ghost" id="timerReset" type="button">Reset</button>
+            </div>
+          </div>
+          <p class="timer-note" id="timerNote">Finish a block and it fills the form for you.</p>
+        </section>
+
+        <!-- GOAL + NUMBERS -->
+        <section class="summary">
+          <div class="goal-card">
+            <div class="goal-ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-bg" cx="60" cy="60" r="52" />
+                <circle class="ring-fill" id="goalRing" cx="60" cy="60" r="52" />
+              </svg>
+              <div class="goal-value"><strong id="goalPercent">0%</strong><span>of goal</span></div>
+            </div>
+            <div class="goal-copy">
+              <span class="mini-label">WEEKLY GOAL</span>
+              <strong id="goalText">0 / 10h</strong>
+              <label class="goal-edit">Goal <input id="weekGoal" type="number" min="1" max="80" step="1" value="10" /> h</label>
+            </div>
+          </div>
+
+          <section class="numbers" aria-label="Study summary">
+            <div><strong id="streak">0</strong><span>day streak</span></div>
+            <div><strong id="hours">0h</strong><span>this week</span></div>
+            <div><strong id="sessions">0</strong><span>sessions</span></div>
+          </section>
         </section>
 
         <!-- WEEK BARS -->
@@ -101,6 +131,17 @@
         <section class="card">
           <div class="card-head"><h2>Study line</h2><span class="legend">minutes per day</span></div>
           <div class="chart-box"><canvas id="chart" aria-label="Minutes studied over the last seven days"></canvas></div>
+        </section>
+
+        <!-- SUBJECT BREAKDOWN -->
+        <section class="card">
+          <div class="card-head"><h2>Where the time went</h2><span class="legend">last 7 days</span></div>
+          <div class="breakdown">
+            <div class="donut" id="donut">
+              <div class="donut-hole"><strong id="donutTotal">0h</strong><span>total</span></div>
+            </div>
+            <div class="subject-list" id="subjectList"></div>
+          </div>
         </section>
 
         <!-- HISTORY -->

@@ -167,6 +167,44 @@ h1 span { color: var(--accent); }
 .line-item .meta { font-family: var(--mono); font-size: .62rem; color: var(--muted); text-align: right; }
 .history-empty { font-size: .86rem; color: var(--muted); }
 
+/* ---------- Pomodoro ---------- */
+.timer-body { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.timer-display { font-size: clamp(3rem, 8vw, 5rem); line-height: 1; font-weight: 800; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.timer-actions { display: flex; gap: 10px; }
+.timer-actions button:not(.ghost) { border: 0; border-radius: 999px; background: var(--accent); color: #0f1220; padding: 12px 22px; font-weight: 650; }
+.timer-note { font-family: var(--mono); font-size: .64rem; color: var(--muted); margin-top: 14px; }
+
+/* ---------- Weekly goal ---------- */
+.summary { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: center; padding: 30px 0; }
+.summary .numbers { padding: 0; }
+.goal-card { display: flex; align-items: center; gap: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: rgba(15, 18, 32, .45); }
+.goal-ring { position: relative; width: 104px; height: 104px; flex: none; }
+.goal-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-bg, .ring-fill { fill: none; stroke-width: 8; }
+.ring-bg { stroke: var(--line); }
+.ring-fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .8s ease; }
+.goal-value { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.goal-value strong { font-size: 1.5rem; line-height: 1; letter-spacing: -.04em; }
+.goal-value span { font-family: var(--mono); font-size: .58rem; color: var(--muted); }
+.goal-copy { display: flex; flex-direction: column; gap: 6px; }
+.goal-copy strong { font-size: 1.1rem; letter-spacing: -.03em; }
+.goal-edit { font-family: var(--mono); font-size: .62rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.goal-edit input { width: 58px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 9px; background: rgba(15, 18, 32, .55); color: var(--ink); outline: none; }
+.goal-edit input:focus { border-color: var(--accent); }
+
+/* ---------- Subject breakdown ---------- */
+.breakdown { display: flex; align-items: center; gap: 30px; flex-wrap: wrap; }
+.donut { width: 148px; height: 148px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(244,242,237,.08); }
+.donut-hole { width: 104px; height: 104px; border-radius: 50%; background: #14182a; display: grid; place-content: center; text-align: center; }
+.donut-hole strong { font-size: 1.5rem; line-height: 1; letter-spacing: -.04em; }
+.donut-hole span { font-family: var(--mono); font-size: .58rem; color: var(--muted); }
+.subject-list { flex: 1; min-width: 220px; display: grid; gap: 9px; }
+.subject-row { display: flex; align-items: center; gap: 10px; font-size: .82rem; }
+.subject-row i { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--subject-colour); }
+.subject-row .name { flex: 1; }
+.subject-row .val { font-family: var(--mono); font-size: .66rem; color: var(--muted); }
+.subject-empty { font-size: .84rem; color: var(--muted); }
+
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes accept {
   0% { transform: rotateX(0) rotateY(0) scale(1); box-shadow: 0 30px 70px rgba(0,0,0,.35); }
@@ -187,6 +225,15 @@ h1 span { color: var(--accent); }
   .chart-box { height: 210px; }
   .line-item { grid-template-columns: 50px 52px 1fr; }
   .line-item .meta { grid-column: 3; text-align: left; }
+}
+
+@media (max-width: 720px) {
+  .summary { grid-template-columns: 1fr; }
+  .goal-card { justify-content: flex-start; }
+  .timer-body { flex-direction: column; align-items: flex-start; }
+  .breakdown { gap: 20px; }
+  .donut { width: 120px; height: 120px; }
+  .donut-hole { width: 84px; height: 84px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -15,6 +15,11 @@
     { key: 'deep', label: 'Deep', score: 5, color: '#5eead4' }
   ];
   const SUBJECTS = ['SQL', 'Excel', 'Power BI', 'HTML/CSS', 'JavaScript', 'French', 'Other'];
+  const SUBJECT_COLOURS = {
+    'SQL': '#9b8cff', 'Excel': '#5eead4', 'Power BI': '#ffc857',
+    'HTML/CSS': '#7aa6c2', 'JavaScript': '#f4a261', 'French': '#e87aa0', 'Other': '#8b93a7'
+  };
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 52;
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   const auth = $('auth');
@@ -27,6 +32,10 @@
   let mode = 'login';
   let chosenLevel = 'steady';
   let chosenSubjects = [];
+  let timerMode = 'focus';
+  let timerSeconds = 25 * 60;
+  let timerRunning = false;
+  let timerId = null;
 
   /* ---------- Helpers ---------- */
   function load(key, fallback) {
@@ -90,6 +99,18 @@
     const counts = {};
     values.forEach(value => { counts[value] = (counts[value] || 0) + 1; });
     return Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+  }
+
+  function colourFor(subject) {
+    return SUBJECT_COLOURS[subject] || SUBJECT_COLOURS.Other;
+  }
+
+  function formatTime(seconds) {
+    return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  }
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
   }
 
   /* ---------- Pickers ---------- */
@@ -201,7 +222,7 @@
         note.classList.add('error');
         return;
       }
-      users[email] = { email: email, password: password, entries: {} };
+      users[email] = { email: email, password: password, goalHours: 10, entries: {} };
     } else {
       if (!users[email] || users[email].password !== password) {
         note.textContent = 'Wrong email or password.';
@@ -224,6 +245,7 @@
   });
 
   $('logout').addEventListener('click', () => {
+    stopTimer();
     session = null;
     current = null;
     saveSession();
@@ -250,6 +272,10 @@
     }
     auth.hidden = true;
     app.hidden = false;
+    if (typeof current.goalHours !== 'number') {
+      current.goalHours = 10;
+      saveUsers();
+    }
     $('hello').textContent = 'Hello, ' + (current.email.split('@')[0] || 'there');
     render();
   }
@@ -270,6 +296,17 @@
 
   function renderNumbers(weekEntries) {
     const minutes = weekEntries.reduce((sum, entry) => sum + (Number(entry.minutes) || 0), 0);
+    const goalHours = current.goalHours;
+    const progress = Math.min(1, minutes / (goalHours * 60));
+    const ring = $('goalRing');
+
+    ring.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+    ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
+    ring.style.stroke = progress >= 1 ? '#5eead4' : 'var(--accent)';
+    $('goalPercent').textContent = Math.round(progress * 100) + '%';
+    $('goalText').textContent = (minutes / 60).toFixed(1).replace(/\.0$/, '') + ' / ' + goalHours + 'h';
+    $('weekGoal').value = String(goalHours);
+
     $('streak').textContent = String(currentStreak());
     $('hours').textContent = (minutes / 60).toFixed(1).replace(/\.0$/, '') + 'h';
     $('sessions').textContent = String(Object.keys(current.entries || {}).length);
@@ -313,6 +350,59 @@
     const total = weekEntries.reduce((sum, entry) => sum + (Number(entry.minutes) || 0), 0);
     $('patternNote').textContent = (subject ? 'Mostly ' + subject.toLowerCase() + ' · ' : '') +
       (total / 60).toFixed(1).replace(/\.0$/, '') + 'h this week';
+  }
+
+  function renderBreakdown(weekEntries) {
+    const donut = $('donut');
+    const list = $('subjectList');
+    list.replaceChildren();
+
+    const totals = {};
+    weekEntries.forEach(entry => {
+      const minutes = Number(entry.minutes) || 0;
+      (entry.subjects || []).forEach(subject => {
+        totals[subject] = (totals[subject] || 0) + minutes;
+      });
+    });
+
+    const total = Object.keys(totals).reduce((sum, key) => sum + totals[key], 0);
+    if (!total) {
+      donut.style.background = 'rgba(244,242,237,.08)';
+      $('donutTotal').textContent = '0h';
+      const empty = document.createElement('p');
+      empty.className = 'subject-empty';
+      empty.textContent = 'Add subjects to a session to see the split.';
+      list.appendChild(empty);
+      return;
+    }
+
+    const sorted = Object.keys(totals).sort((a, b) => totals[b] - totals[a]);
+    let cursor = 0;
+    const slices = sorted.map(subject => {
+      const start = cursor;
+      cursor += (totals[subject] / total) * 100;
+      return colourFor(subject) + ' ' + start.toFixed(2) + '% ' + cursor.toFixed(2) + '%';
+    });
+    donut.style.background = 'conic-gradient(' + slices.join(',') + ')';
+    $('donutTotal').textContent = (total / 60).toFixed(1).replace(/\.0$/, '') + 'h';
+
+    sorted.forEach(subject => {
+      const row = document.createElement('div');
+      row.className = 'subject-row';
+      row.style.setProperty('--subject-colour', colourFor(subject));
+
+      const dot = document.createElement('i');
+      const name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = subject;
+      const value = document.createElement('span');
+      value.className = 'val';
+      value.textContent = Math.round((totals[subject] / total) * 100) + '% · ' +
+        (totals[subject] / 60).toFixed(1).replace(/\.0$/, '') + 'h';
+
+      row.append(dot, name, value);
+      list.appendChild(row);
+    });
   }
 
   function drawChart(values) {
@@ -460,6 +550,7 @@
     renderNumbers(weekEntries);
     renderWeek(weekEntries);
     drawChart(values);
+    renderBreakdown(weekEntries);
     renderHistory();
   }
 
@@ -492,6 +583,82 @@
       drawChart(values);
     }).observe($('chart'));
   }
+
+  /* ---------- Pomodoro ---------- */
+  function updateTimerDisplay() {
+    $('timerDisplay').textContent = formatTime(timerSeconds);
+    $('timerStatus').textContent = (timerMode === 'focus' ? 'FOCUS' : 'BREAK') + ' / ' + Math.ceil(timerSeconds / 60);
+    $('timerStart').textContent = timerRunning ? 'Pause' : 'Start';
+  }
+
+  function stopTimer() {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    timerRunning = false;
+    timerMode = 'focus';
+    timerSeconds = 25 * 60;
+    updateTimerDisplay();
+  }
+
+  function timerComplete() {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    timerRunning = false;
+
+    if (timerMode === 'focus') {
+      const minutes = Math.max(0, Number($('minutes').value) || 0);
+      $('minutes').value = String(clamp(minutes + 25, 0, 1440));
+      if (!$('note').value.trim()) $('note').value = 'Focus block complete';
+      $('timerNote').textContent = '25m added to the form. Save the session, or start a break.';
+      timerMode = 'break';
+      timerSeconds = 5 * 60;
+    } else {
+      $('timerNote').textContent = 'Break over. Ready for another focus block?';
+      timerMode = 'focus';
+      timerSeconds = 25 * 60;
+    }
+    updateTimerDisplay();
+  }
+
+  function tick() {
+    timerSeconds = Math.max(0, timerSeconds - 1);
+    updateTimerDisplay();
+    if (timerSeconds === 0) timerComplete();
+  }
+
+  $('timerStart').addEventListener('click', () => {
+    if (timerRunning) {
+      clearInterval(timerId);
+      timerId = null;
+      timerRunning = false;
+      $('timerNote').textContent = 'Paused.';
+    } else {
+      timerRunning = true;
+      timerId = setInterval(tick, 1000);
+      $('timerNote').textContent = timerMode === 'focus'
+        ? 'Focusing. Stay with it.'
+        : 'Break time. Step away from the screen.';
+    }
+    updateTimerDisplay();
+  });
+
+  $('timerReset').addEventListener('click', () => {
+    stopTimer();
+    $('timerNote').textContent = 'Finish a block and it fills the form for you.';
+  });
+
+  /* ---------- Weekly goal ---------- */
+  $('weekGoal').addEventListener('change', () => {
+    if (!current) return;
+    const value = clamp(Math.floor(Number($('weekGoal').value) || 10), 1, 80);
+    current.goalHours = value;
+    saveUsers();
+    render();
+  });
 
   /* ---------- Start ---------- */
   buildPickers();
