@@ -27,14 +27,17 @@
         <p class="lede">A quiet place to record study sessions, keep a streak and watch the hours add up. Nothing is shared.</p>
 
         <form class="auth-card" id="authForm">
-          <label><span>Name</span><input id="username" type="text" autocomplete="username" placeholder="Your name" /></label>
-          <label><span>4-digit PIN</span><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••" /></label>
+          <label><span>Email</span><input id="email" type="email" autocomplete="email" placeholder="you@example.com" /></label>
+          <label>
+            <span>Password <button class="show" id="showPassword" type="button">Show</button></span>
+            <input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters" />
+          </label>
           <button type="submit" id="authSubmit">Enter</button>
-          <p class="auth-note" id="authNote" role="status">Already have a log? Enter your name and PIN.</p>
+          <p class="auth-note" id="authNote" role="status">Already have a log? Enter your email and password.</p>
         </form>
 
         <button class="link" id="toggleMode" type="button">New here? Create a log</button>
-        <p class="privacy">Saved in this browser only. This is a simple local login, not a secure account.</p>
+        <p class="privacy">Saved in this browser only. This is a local demo login, not a secure account.</p>
       </section>
 
       <!-- APP -->

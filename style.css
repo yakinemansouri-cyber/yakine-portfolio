@@ -63,7 +63,9 @@ h1 span { color: var(--accent); }
   display: grid; gap: 16px; animation: rise .7s .24s both;
 }
 .auth-card label { display: grid; gap: 7px; }
-.auth-card label span { font-family: var(--mono); font-size: .64rem; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+.auth-card label span { display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: .64rem; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+.show { border: 0; background: transparent; color: var(--accent); font-family: var(--mono); font-size: .62rem; letter-spacing: .06em; padding: 0; text-transform: none; }
+.show:hover { text-decoration: underline; }
 .auth-card input, .entry-row input, .note-input {
   width: 100%; border: 1px solid var(--line); border-radius: 12px;
   background: rgba(15, 18, 32, .55); color: var(--ink); outline: none;

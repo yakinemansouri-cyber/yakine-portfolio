@@ -4,8 +4,8 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const USERS_KEY = 'focusline_users';
-  const SESSION_KEY = 'focusline_session';
+  const USERS_KEY = 'focusline_accounts';
+  const SESSION_KEY = 'focusline_auth';
 
   const LEVELS = [
     { key: 'scattered', label: 'Scattered', score: 1, color: '#6c7a89' },
@@ -148,45 +148,54 @@
     $('toggleMode').textContent = mode === 'login' ? 'New here? Create a log' : 'Already have a log? Enter';
     const note = $('authNote');
     note.textContent = mode === 'login'
-      ? 'Already have a log? Enter your name and PIN.'
-      : 'Choose a name and a 4-digit PIN to start.';
+      ? 'Already have a log? Enter your email and password.'
+      : 'Choose an email and a password to start.';
     note.classList.remove('error');
+    $('password').type = 'password';
+    $('showPassword').textContent = 'Show';
   }
 
   $('toggleMode').addEventListener('click', () => setMode(mode === 'login' ? 'register' : 'login'));
 
+  $('showPassword').addEventListener('click', () => {
+    const input = $('password');
+    const reveal = input.type === 'password';
+    input.type = reveal ? 'text' : 'password';
+    $('showPassword').textContent = reveal ? 'Hide' : 'Show';
+  });
+
   $('authForm').addEventListener('submit', event => {
     event.preventDefault();
-    const name = $('username').value.trim();
-    const pin = $('pin').value.trim();
+    const email = $('email').value.trim().toLowerCase();
+    const password = $('password').value;
     const note = $('authNote');
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-    if (!name || !/^\d{4}$/.test(pin)) {
-      note.textContent = 'Enter a name and a 4-digit PIN.';
+    if (!validEmail || password.length < 6) {
+      note.textContent = 'Enter a valid email and a password of at least 6 characters.';
       note.classList.add('error');
       return;
     }
 
-    const key = name.toLowerCase();
     if (mode === 'register') {
-      if (users[key]) {
-        note.textContent = 'That name already has a log. Enter instead.';
+      if (users[email]) {
+        note.textContent = 'That email already has a log. Enter instead.';
         note.classList.add('error');
         return;
       }
-      users[key] = { name: name, pin: pin, entries: {} };
+      users[email] = { email: email, password: password, entries: {} };
     } else {
-      if (!users[key] || users[key].pin !== pin) {
-        note.textContent = 'Wrong name or PIN.';
+      if (!users[email] || users[email].password !== password) {
+        note.textContent = 'Wrong email or password.';
         note.classList.add('error');
         return;
       }
     }
 
     saveUsers();
-    session = key;
+    session = email;
     saveSession();
-    $('pin').value = '';
+    $('password').value = '';
     showApp();
   });
 
@@ -196,14 +205,14 @@
     saveSession();
     app.hidden = true;
     auth.hidden = false;
-    $('pin').value = '';
+    $('password').value = '';
     $('minutes').value = '';
     $('note').value = '';
     chosenSubjects = [];
     updateSubjectButtons();
     setMode('login');
-    $('authNote').textContent = 'Logged out. Enter your name and PIN.';
-    $('username').focus();
+    $('authNote').textContent = 'Logged out. Enter your email and password.';
+    $('email').focus();
   });
 
   function showApp() {
@@ -217,7 +226,7 @@
     }
     auth.hidden = true;
     app.hidden = false;
-    $('hello').textContent = 'Hello, ' + current.name;
+    $('hello').textContent = 'Hello, ' + (current.email.split('@')[0] || 'there');
     render();
   }
 
