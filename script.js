@@ -20,6 +20,7 @@
     'HTML/CSS': '#7aa6c2', 'JavaScript': '#f4a261', 'French': '#e87aa0', 'Other': '#8b93a7'
   };
   const RING_CIRCUMFERENCE = 2 * Math.PI * 52;
+  const HEAT_DAYS = 30;
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   const auth = $('auth');
@@ -111,6 +112,14 @@
 
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
+  }
+
+  function heatLevel(minutes) {
+    if (!minutes) return 0;
+    if (minutes < 30) return 1;
+    if (minutes < 60) return 2;
+    if (minutes < 120) return 3;
+    return 4;
   }
 
   /* ---------- Pickers ---------- */
@@ -254,6 +263,7 @@
     $('password').value = '';
     $('minutes').value = '';
     $('note').value = '';
+    $('historyFilter').value = '';
     chosenSubjects = [];
     updateSubjectButtons();
     setMode('login');
@@ -405,6 +415,70 @@
     });
   }
 
+  function renderHeatmap() {
+    const box = $('heatmap');
+    box.replaceChildren();
+    const days = lastDays(HEAT_DAYS);
+    let active = 0;
+    let total = 0;
+
+    days.forEach(date => {
+      const entry = entryFor(date);
+      const minutes = entry ? Number(entry.minutes) || 0 : 0;
+      if (minutes > 0) { active++; total += minutes; }
+
+      const cell = document.createElement('span');
+      cell.className = 'heat-cell l' + heatLevel(minutes);
+      cell.title = DAYS[date.getDay()] + ' ' + (date.getMonth() + 1) + '/' + date.getDate() +
+        ' — ' + minutes + 'm';
+      box.appendChild(cell);
+    });
+
+    $('heatmapNote').textContent = active + ' active · ' +
+      (total / 60).toFixed(1).replace(/\.0$/, '') + 'h';
+  }
+
+  function renderBadges(weekEntries) {
+    const box = $('badges');
+    box.replaceChildren();
+
+    const streak = currentStreak();
+    const weekMinutes = weekEntries.reduce((sum, entry) => sum + (Number(entry.minutes) || 0), 0);
+    const tried = {};
+    Object.keys(current.entries || {}).forEach(key => {
+      (current.entries[key].subjects || []).forEach(subject => { tried[subject] = true; });
+    });
+
+    const list = [
+      { icon: '🔥', name: '7-day streak', desc: 'Study seven days in a row', earned: streak >= 7 },
+      { icon: '⏱️', name: '10h week', desc: 'Log ten hours in one week', earned: weekMinutes >= 600 },
+      { icon: '🎯', name: '5 subjects', desc: 'Try five different subjects', earned: Object.keys(tried).length >= 5 }
+    ];
+
+    list.forEach(item => {
+      const badge = document.createElement('div');
+      badge.className = 'badge ' + (item.earned ? 'earned' : 'locked');
+
+      const icon = document.createElement('div');
+      icon.className = 'badge-icon';
+      icon.textContent = item.icon;
+
+      const copy = document.createElement('div');
+      copy.className = 'badge-copy';
+      const name = document.createElement('strong');
+      name.textContent = item.name;
+      const desc = document.createElement('span');
+      desc.textContent = item.earned ? 'Unlocked' : item.desc;
+      copy.append(name, desc);
+
+      badge.append(icon, copy);
+      box.appendChild(badge);
+    });
+
+    const earned = list.filter(item => item.earned).length;
+    $('badgeCount').textContent = earned + ' / ' + list.length + ' unlocked';
+  }
+
   function drawChart(values) {
     const canvas = $('chart');
     const rect = canvas.getBoundingClientRect();
@@ -487,12 +561,18 @@
   function renderHistory() {
     const box = $('history');
     box.replaceChildren();
-    const keys = Object.keys(current.entries || {}).sort().reverse().slice(0, 7);
+    const filter = $('historyFilter').value;
+    const keys = Object.keys(current.entries || {}).sort().reverse().filter(key => {
+      if (!filter) return true;
+      return (current.entries[key].subjects || []).indexOf(filter) !== -1;
+    }).slice(0, 7);
 
     if (!keys.length) {
       const empty = document.createElement('p');
       empty.className = 'history-empty';
-      empty.textContent = 'Nothing logged yet. Your first session will appear here.';
+      empty.textContent = filter
+        ? 'No sessions with ' + filter + '.'
+        : 'Nothing logged yet. Your first session will appear here.';
       box.appendChild(empty);
       return;
     }
@@ -551,6 +631,8 @@
     renderWeek(weekEntries);
     drawChart(values);
     renderBreakdown(weekEntries);
+    renderHeatmap();
+    renderBadges(weekEntries);
     renderHistory();
   }
 
@@ -660,8 +742,57 @@
     render();
   });
 
+  /* ---------- Export CSV ---------- */
+  function exportCsv() {
+    const keys = Object.keys(current.entries || {}).sort().reverse();
+    const rows = [['Date', 'Minutes', 'Focus', 'Subjects', 'Note']];
+
+    keys.forEach(key => {
+      const entry = current.entries[key];
+      const level = LEVELS.find(item => item.key === entry.level);
+      rows.push([
+        key,
+        String(Number(entry.minutes) || 0),
+        level ? level.label : '',
+        (entry.subjects || []).join('; '),
+        entry.note || ''
+      ]);
+    });
+
+    const csv = rows.map(row => row.map(value =>
+      '"' + String(value).replace(/"/g, '""') + '"'
+    ).join(',')).join('\r\n');
+
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'focusline-' + dateKey(new Date()) + '.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  $('exportCsv').addEventListener('click', () => {
+    if (current) exportCsv();
+  });
+
+  /* ---------- History filter ---------- */
+  function buildHistoryFilter() {
+    const select = $('historyFilter');
+    SUBJECTS.forEach(name => {
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = name;
+      select.appendChild(option);
+    });
+    select.addEventListener('change', renderHistory);
+  }
+
   /* ---------- Start ---------- */
   buildPickers();
+  buildHistoryFilter();
   setMode('login');
   if (session && users[session]) showApp();
 })();

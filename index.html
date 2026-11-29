@@ -59,7 +59,7 @@
             <p class="tag">Your study log</p>
             <h1>What did you study today?</h1>
           </div>
-          <div class="who"><span id="hello">Hello</span><button class="ghost" id="logout" type="button">Log out</button></div>
+          <div class="who"><span id="hello">Hello</span><button class="ghost" id="exportCsv" type="button">Export CSV</button><button class="ghost" id="logout" type="button">Log out</button></div>
         </div>
 
         <!-- TODAY'S SESSION -->
@@ -144,9 +144,25 @@
           </div>
         </section>
 
+        <!-- HEATMAP -->
+        <section class="card">
+          <div class="card-head"><h2>Last 30 days</h2><span class="legend" id="heatmapNote"></span></div>
+          <div class="heatmap" id="heatmap" role="img" aria-label="Study activity over the last 30 days"></div>
+          <div class="heat-legend"><span>less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>more</span></div>
+        </section>
+
+        <!-- BADGES -->
+        <section class="card">
+          <div class="card-head"><h2>Badges</h2><span class="legend" id="badgeCount"></span></div>
+          <div class="badges" id="badges"></div>
+        </section>
+
         <!-- HISTORY -->
         <section class="card">
-          <div class="card-head"><h2>Recent sessions</h2><span class="legend">newest first</span></div>
+          <div class="card-head">
+            <h2>Recent sessions</h2>
+            <label class="filter">Subject <select id="historyFilter"><option value="">All</option></select></label>
+          </div>
           <div class="history" id="history"></div>
         </section>
 
