@@ -3,83 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Story Dice — three dice, one story seed, ten quiet minutes. A tiny writing tool by Yakine, 2éme LBI." />
-  <title>story.dice — roll a story, then write</title>
+  <meta name="description" content="ink. — a private writing log for authors, with a chart and streaks. By Yakine, 2éme LBI." />
+  <title>ink. — a writing log for authors</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="wrap">
     <header class="head">
-      <a class="brand" href="#top"><span class="mark" aria-hidden="true">⚄</span><span>story<span class="dot">.</span>dice</span></a>
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true">i</span><span>ink<span class="dot">.</span></span></a>
       <span class="credit">Yakine · 2éme LBI</span>
     </header>
 
-    <main>
-      <!-- HERO -->
-      <section class="hero" id="top">
-        <p class="tag">A tiny writing tool / 2éme LBI</p>
-        <h1>Roll a story.<br /><span>Then write.</span></h1>
-        <p class="lede">Three dice. One sentence. Ten quiet minutes. Built for authors who stare at blank pages.</p>
+    <main id="top">
+      <!-- LOGIN / REGISTER -->
+      <section class="auth" id="auth">
+        <p class="tag">A writing log for authors</p>
+        <h1>Write today.<br /><span>The chart will remember.</span></h1>
+        <p class="lede">A private place to count words, keep a streak and watch the line grow. No email, no server.</p>
+
+        <form class="auth-card" id="authForm">
+          <label>
+            <span>Name</span>
+            <input id="username" type="text" autocomplete="username" placeholder="Your pen name" />
+          </label>
+          <label>
+            <span>4-digit PIN</span>
+            <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••" />
+          </label>
+          <label id="goalField" hidden>
+            <span>Daily word goal</span>
+            <input id="goal" type="number" min="50" step="50" value="500" />
+          </label>
+          <button type="submit" id="authSubmit">Enter</button>
+          <p class="auth-note" id="authNote" role="status">Already have a log? Enter your name and PIN.</p>
+        </form>
+
+        <button class="link" id="toggleMode" type="button">New here? Create a log</button>
+        <p class="privacy">Saved in this browser only. This is a simple local login, not a secure account.</p>
       </section>
 
-      <!-- DICE -->
-      <section class="dice-section" aria-label="Story dice">
-        <div class="dice">
-          <button class="die" type="button" data-die="who" aria-label="Reroll the who die">
-            <span class="face"><span class="pips" aria-hidden="true"></span></span>
-            <span class="die-label">WHO</span>
-            <strong class="die-value" id="whoValue">—</strong>
-            <span class="reroll">click to reroll ↻</span>
-          </button>
-
-          <button class="die" type="button" data-die="where" aria-label="Reroll the where die">
-            <span class="face"><span class="pips" aria-hidden="true"></span></span>
-            <span class="die-label">WHERE</span>
-            <strong class="die-value" id="whereValue">—</strong>
-            <span class="reroll">click to reroll ↻</span>
-          </button>
-
-          <button class="die" type="button" data-die="problem" aria-label="Reroll the problem die">
-            <span class="face"><span class="pips" aria-hidden="true"></span></span>
-            <span class="die-label">PROBLEM</span>
-            <strong class="die-value" id="problemValue">—</strong>
-            <span class="reroll">click to reroll ↻</span>
-          </button>
+      <!-- DASHBOARD -->
+      <section class="app" id="app" hidden>
+        <div class="app-head">
+          <div>
+            <p class="tag">Your writing log</p>
+            <h1>Keep the line moving.</h1>
+          </div>
+          <div class="who">
+            <span id="hello">Hello</span>
+            <button class="ghost" id="logout" type="button">Log out</button>
+          </div>
         </div>
 
-        <button class="roll" id="roll" type="button">Roll all three <span>↻</span></button>
-      </section>
+        <section class="numbers" aria-label="Writing summary">
+          <div><strong id="streak">0</strong><span>day streak</span></div>
+          <div><strong id="total">0</strong><span>words written</span></div>
+          <div><strong id="best">0</strong><span>best streak</span></div>
+        </section>
 
-      <!-- SEED -->
-      <section class="seed" id="seedSection">
-        <span class="label">YOUR STORY SEED</span>
-        <p id="seed">—</p>
-        <button class="write" id="write" type="button">Write for 10 minutes <span>→</span></button>
+        <section class="card log-card">
+          <div class="card-head">
+            <h2>Today</h2>
+            <label class="goal-edit">Goal <input id="goalEdit" type="number" min="50" step="50" value="500" /></label>
+          </div>
+          <div class="log-row">
+            <input id="words" type="number" min="0" placeholder="Words written today" />
+            <button id="logWords" type="button">Log words</button>
+          </div>
+          <p class="today-note" id="todayNote">Nothing logged yet today.</p>
+        </section>
+
+        <section class="card chart-card">
+          <div class="card-head">
+            <h2>Last seven days</h2>
+            <span class="legend">dashed line = goal</span>
+          </div>
+          <div class="chart-box"><canvas id="chart" aria-label="Words written over the last seven days"></canvas></div>
+        </section>
+
+        <section class="card calendar-card">
+          <div class="card-head">
+            <h2>Last fourteen days</h2>
+            <span class="legend" id="calendarNote"></span>
+          </div>
+          <div class="days" id="days"></div>
+        </section>
+
+        <p class="privacy">Everything stays in this browser. Clear your browser data and the log is gone.</p>
       </section>
     </main>
-
-    <footer class="foot">
-      <span>story.dice · Yakine · 2éme LBI</span>
-      <span>HTML · CSS · JavaScript</span>
-      <span>No accounts. No cloud.</span>
-    </footer>
-  </div>
-
-  <!-- FOCUS MODE -->
-  <div class="focus" id="focus" hidden>
-    <div class="focus-head">
-      <span>STORY DICE / DRAFT</span>
-      <div class="focus-actions">
-        <strong id="timer">10:00</strong>
-        <button class="ghost" id="resetTimer" type="button">Reset</button>
-        <button class="ghost" id="closeFocus" type="button">Close</button>
-      </div>
-    </div>
-    <textarea id="draft" spellcheck="true" placeholder="Start anywhere. The first line does not have to be good."></textarea>
-    <div class="focus-foot">
-      <span id="wordCount">0 words</span>
-      <span id="savedNote">Saved in this browser</span>
-    </div>
   </div>
 
   <script src="script.js"></script>
