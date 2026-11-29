@@ -17,7 +17,12 @@
         <span>focus<span class="dot">line.</span></span>
       </a>
       <div class="head-meta">
-        <time class="clock" id="clock">—</time>
+        <div class="lang" id="langSwitch" role="group" aria-label="Language">
+          <button type="button" data-lang="en" class="active">EN</button>
+          <button type="button" data-lang="fr">FR</button>
+          <button type="button" data-lang="ar">AR</button>
+        </div>
+        <time class="clock" id="clock" dir="ltr">—</time>
         <span class="credit">Yakine · 2éme LBI</span>
       </div>
     </header>
@@ -25,9 +30,9 @@
     <main id="top">
       <!-- LOGIN -->
       <section class="auth" id="auth">
-        <p class="tag">A private study log</p>
-        <h1>Log the work.<br /><span>See the line.</span></h1>
-        <p class="lede">A quiet place to record study sessions, keep a streak and watch the hours add up. Nothing is shared.</p>
+        <p class="tag" data-i18n="hero.tag">A private study log</p>
+        <h1><span class="line" data-i18n="hero.line1">Log the work.</span><br /><span class="accent" data-i18n="hero.line2">See the line.</span></h1>
+        <p class="lede" data-i18n="hero.lede">A quiet place to record study sessions, keep a streak and watch the hours add up. Nothing is shared.</p>
 
         <div class="card-stage">
           <form class="auth-card" id="authForm">
@@ -39,21 +44,21 @@
             <div class="card-body">
               <div class="chip" aria-hidden="true">Y</div>
               <div class="fields">
-                <label><span>Email</span><input id="email" type="email" autocomplete="email" placeholder="you@example.com" /></label>
+                <label><span data-i18n="auth.email">Email</span><input id="email" type="email" autocomplete="email" data-i18n-placeholder="auth.emailPh" placeholder="you@example.com" /></label>
                 <label>
-                  <span>Password <button class="show" id="showPassword" type="button">Show</button></span>
-                  <input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters" />
+                  <span><span data-i18n="auth.password">Password</span> <button class="show" id="showPassword" type="button" data-i18n="auth.show">Show</button></span>
+                  <input id="password" type="password" autocomplete="current-password" data-i18n-placeholder="auth.passwordPh" placeholder="At least 6 characters" />
                 </label>
               </div>
             </div>
-            <button type="submit" id="authSubmit">Enter <span aria-hidden="true">→</span></button>
-            <p class="auth-note" id="authNote" role="status">Already have a log? Enter your email and password.</p>
+            <button type="submit" id="authSubmit"><span id="authSubmitLabel" data-i18n="auth.enter">Enter</span> <span aria-hidden="true">→</span></button>
+            <p class="auth-note" id="authNote" role="status" data-i18n="auth.noteLogin">Already have a log? Enter your email and password.</p>
           </form>
         </div>
 
-        <button class="link" id="toggleMode" type="button">New here? Create a log</button>
+        <button class="link" id="toggleMode" type="button" data-i18n="auth.toggleLogin">New here? Create a log</button>
         <footer class="foot auth-foot">
-          <span>Saved in this browser only. This is a local demo login, not a secure account.</span>
+          <span data-i18n="foot.auth">Saved in this browser only. This is a local demo login, not a secure account.</span>
           <span class="foot-mark">Yakine · 2éme LBI</span>
         </footer>
       </section>
@@ -62,45 +67,45 @@
       <section class="app" id="app" hidden>
         <div class="app-head">
           <div>
-            <p class="tag">Your study log</p>
-            <h1>What did you study today?</h1>
+            <p class="tag" data-i18n="app.tag">Your study log</p>
+            <h1 data-i18n="app.title">What did you study today?</h1>
           </div>
-          <div class="who"><span id="hello">Hello</span><button class="ghost" id="exportCsv" type="button">Export CSV</button><button class="ghost" id="logout" type="button">Log out</button></div>
+          <div class="who"><span id="hello">Hello</span><button class="ghost" id="exportCsv" type="button" data-i18n="app.export">Export CSV</button><button class="ghost" id="logout" type="button" data-i18n="app.logout">Log out</button></div>
         </div>
 
         <!-- TODAY'S SESSION -->
         <section class="card entry-card">
-          <div class="card-head"><h2>Today's session</h2><span class="legend" id="todayLabel"></span></div>
+          <div class="card-head"><h2 data-i18n="today.title">Today's session</h2><span class="legend" id="todayLabel"></span></div>
 
           <div class="entry-row">
-            <input id="minutes" type="number" min="0" max="1440" placeholder="Minutes studied" />
-            <button id="saveEntry" type="button">Save session</button>
+            <input id="minutes" type="number" min="0" max="1440" data-i18n-placeholder="today.minutesPh" placeholder="Minutes studied" />
+            <button id="saveEntry" type="button" data-i18n="today.save">Save session</button>
           </div>
 
           <div class="level-row">
-            <span class="mini-label">Focus</span>
+            <span class="mini-label" data-i18n="today.focus">Focus</span>
             <div class="levels" id="levels" role="group" aria-label="Choose your focus level"></div>
           </div>
 
           <div class="tag-row">
-            <span class="mini-label">Subjects</span>
+            <span class="mini-label" data-i18n="today.subjects">Subjects</span>
             <div class="tags" id="tags" role="group" aria-label="Choose subjects"></div>
           </div>
 
-          <input class="note-input" id="note" type="text" maxlength="140" placeholder="One line about the session…" />
+          <input class="note-input" id="note" type="text" maxlength="140" data-i18n-placeholder="today.notePh" placeholder="One line about the session…" />
         </section>
 
         <!-- POMODORO -->
         <section class="card timer-card">
-          <div class="card-head"><h2>Focus timer</h2><span class="legend" id="timerStatus">FOCUS / 25</span></div>
+          <div class="card-head"><h2 data-i18n="timer.title">Focus timer</h2><span class="legend" id="timerStatus">FOCUS / 25</span></div>
           <div class="timer-body">
             <div class="timer-display" id="timerDisplay" role="timer" aria-live="polite">25:00</div>
             <div class="timer-actions">
-              <button id="timerStart" type="button">Start</button>
-              <button class="ghost" id="timerReset" type="button">Reset</button>
+              <button id="timerStart" type="button" data-i18n="timer.start">Start</button>
+              <button class="ghost" id="timerReset" type="button" data-i18n="timer.reset">Reset</button>
             </div>
           </div>
-          <p class="timer-note" id="timerNote">Finish a block and it fills the form for you.</p>
+          <p class="timer-note" id="timerNote" data-i18n="timer.note">Finish a block and it fills the form for you.</p>
         </section>
 
         <!-- GOAL + NUMBERS -->
@@ -111,40 +116,40 @@
                 <circle class="ring-bg" cx="60" cy="60" r="52" />
                 <circle class="ring-fill" id="goalRing" cx="60" cy="60" r="52" />
               </svg>
-              <div class="goal-value"><strong id="goalPercent">0%</strong><span>of goal</span></div>
+              <div class="goal-value"><strong id="goalPercent">0%</strong><span data-i18n="goal.of">of goal</span></div>
             </div>
             <div class="goal-copy">
-              <span class="mini-label">WEEKLY GOAL</span>
+              <span class="mini-label" data-i18n="goal.label">WEEKLY GOAL</span>
               <strong id="goalText">0 / 10h</strong>
-              <label class="goal-edit">Goal <input id="weekGoal" type="number" min="1" max="80" step="1" value="10" /> h</label>
+              <label class="goal-edit"><span data-i18n="goal.edit">Goal</span> <input id="weekGoal" type="number" min="1" max="80" step="1" value="10" /> <span data-i18n="goal.hour">h</span></label>
             </div>
           </div>
 
           <section class="numbers" aria-label="Study summary">
-            <div><strong id="streak">0</strong><span>day streak</span></div>
-            <div><strong id="hours">0h</strong><span>this week</span></div>
-            <div><strong id="sessions">0</strong><span>sessions</span></div>
+            <div><strong id="streak">0</strong><span data-i18n="num.streak">day streak</span></div>
+            <div><strong id="hours">0h</strong><span data-i18n="num.week">this week</span></div>
+            <div><strong id="sessions">0</strong><span data-i18n="num.sessions">sessions</span></div>
           </section>
         </section>
 
         <!-- WEEK BARS -->
         <section class="card">
-          <div class="card-head"><h2>Last seven days</h2><span class="legend" id="patternNote"></span></div>
+          <div class="card-head"><h2 data-i18n="week.title">Last seven days</h2><span class="legend" id="patternNote"></span></div>
           <div class="week" id="week"></div>
         </section>
 
         <!-- CHART -->
         <section class="card">
-          <div class="card-head"><h2>Study line</h2><span class="legend">minutes per day</span></div>
-          <div class="chart-box"><canvas id="chart" aria-label="Minutes studied over the last seven days"></canvas></div>
+          <div class="card-head"><h2 data-i18n="chart.title">Study line</h2><span class="legend" data-i18n="chart.legend">minutes per day</span></div>
+          <div class="chart-box"><canvas id="chart" data-i18n-aria="chart.aria" aria-label="Minutes studied over the last seven days"></canvas></div>
         </section>
 
         <!-- SUBJECT BREAKDOWN -->
         <section class="card">
-          <div class="card-head"><h2>Where the time went</h2><span class="legend">last 7 days</span></div>
+          <div class="card-head"><h2 data-i18n="donut.title">Where the time went</h2><span class="legend" data-i18n="donut.legend">last 7 days</span></div>
           <div class="breakdown">
             <div class="donut" id="donut">
-              <div class="donut-hole"><strong id="donutTotal">0h</strong><span>total</span></div>
+              <div class="donut-hole"><strong id="donutTotal">0h</strong><span data-i18n="donut.total">total</span></div>
             </div>
             <div class="subject-list" id="subjectList"></div>
           </div>
@@ -152,28 +157,28 @@
 
         <!-- HEATMAP -->
         <section class="card">
-          <div class="card-head"><h2>Last 30 days</h2><span class="legend" id="heatmapNote"></span></div>
-          <div class="heatmap" id="heatmap" role="img" aria-label="Study activity over the last 30 days"></div>
-          <div class="heat-legend"><span>less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>more</span></div>
+          <div class="card-head"><h2 data-i18n="heat.title">Last 30 days</h2><span class="legend" id="heatmapNote"></span></div>
+          <div class="heatmap" id="heatmap" role="img" data-i18n-aria="heat.aria" aria-label="Study activity over the last 30 days"></div>
+          <div class="heat-legend"><span data-i18n="heat.less">less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span data-i18n="heat.more">more</span></div>
         </section>
 
         <!-- BADGES -->
         <section class="card">
-          <div class="card-head"><h2>Badges</h2><span class="legend" id="badgeCount"></span></div>
+          <div class="card-head"><h2 data-i18n="badge.title">Badges</h2><span class="legend" id="badgeCount"></span></div>
           <div class="badges" id="badges"></div>
         </section>
 
         <!-- HISTORY -->
         <section class="card">
           <div class="card-head">
-            <h2>Recent sessions</h2>
-            <label class="filter">Subject <select id="historyFilter"><option value="">All</option></select></label>
+            <h2 data-i18n="hist.title">Recent sessions</h2>
+            <label class="filter"><span data-i18n="hist.filter">Subject</span> <select id="historyFilter"><option value="">All</option></select></label>
           </div>
           <div class="history" id="history"></div>
         </section>
 
         <footer class="foot">
-          <span>Everything stays in this browser. Clear your browser data and the log is gone.</span>
+          <span data-i18n="foot.app">Everything stays in this browser. Clear your browser data and the log is gone.</span>
           <span class="foot-mark">focusline. · Yakine · 2éme LBI</span>
         </footer>
       </section>

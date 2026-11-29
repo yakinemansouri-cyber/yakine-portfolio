@@ -6,13 +6,14 @@
   const $ = id => document.getElementById(id);
   const USERS_KEY = 'focusline_accounts';
   const SESSION_KEY = 'focusline_auth';
+  const LANG_KEY = 'focusline_lang';
 
   const LEVELS = [
-    { key: 'scattered', label: 'Scattered', score: 1, color: '#6c7a89' },
-    { key: 'light', label: 'Light', score: 2, color: '#7aa6c2' },
-    { key: 'steady', label: 'Steady', score: 3, color: '#8ab6d6' },
-    { key: 'focused', label: 'Focused', score: 4, color: '#9b8cff' },
-    { key: 'deep', label: 'Deep', score: 5, color: '#5eead4' }
+    { key: 'scattered', color: '#6c7a89' },
+    { key: 'light', color: '#7aa6c2' },
+    { key: 'steady', color: '#8ab6d6' },
+    { key: 'focused', color: '#9b8cff' },
+    { key: 'deep', color: '#5eead4' }
   ];
   const SUBJECTS = ['SQL', 'Excel', 'Power BI', 'HTML/CSS', 'JavaScript', 'French', 'Other'];
   const SUBJECT_COLOURS = {
@@ -21,8 +22,148 @@
   };
   const RING_CIRCUMFERENCE = 2 * Math.PI * 52;
   const HEAT_DAYS = 30;
-  const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  const DAYS_I18N = {
+    en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    fr: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
+    ar: ['أحد', 'إثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت']
+  };
+  const MONTHS_I18N = {
+    en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    fr: ['Janv', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'],
+    ar: ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس']
+  };
+
+  const I18N = {
+    'meta.title': { en: 'focusline. — log the work, see the line', fr: 'focusline. — notez le travail, voyez la courbe', ar: 'فوكاس لاين — سجّل عملك، شاهد الخط' },
+    'meta.description': { en: 'focusline. — a private study log with a chart and streaks. By Yakine, 2éme LBI.', fr: 'focusline. — un journal d’étude privé avec graphique et séries. Par Yakine, 2éme LBI.', ar: 'فوكاس لاين — سجل دراسة خاص مع رسم بياني وسلاسل. بقلم ياكين، 2éme LBI.' },
+
+    'hero.tag': { en: 'A private study log', fr: 'Un journal d’étude privé', ar: 'سجل دراسة خاص' },
+    'hero.line1': { en: 'Log the work.', fr: 'Notez le travail.', ar: 'سجّل عملك.' },
+    'hero.line2': { en: 'See the line.', fr: 'Voyez la courbe.', ar: 'شاهد الخط.' },
+    'hero.lede': { en: 'A quiet place to record study sessions, keep a streak and watch the hours add up. Nothing is shared.', fr: 'Un endroit calme pour noter vos séances, garder votre série et voir les heures s’additionner. Rien n’est partagé.', ar: 'مكان هادئ لتسجيل جلسات الدراسة، والحفاظ على السلسلة، ومشاهدة الساعات تتزايد. لا شيء يُشارك.' },
+
+    'auth.email': { en: 'Email', fr: 'E-mail', ar: 'البريد الإلكتروني' },
+    'auth.emailPh': { en: 'you@example.com', fr: 'vous@exemple.com', ar: 'vous@exemple.com' },
+    'auth.password': { en: 'Password', fr: 'Mot de passe', ar: 'كلمة المرور' },
+    'auth.show': { en: 'Show', fr: 'Afficher', ar: 'إظهار' },
+    'auth.hide': { en: 'Hide', fr: 'Masquer', ar: 'إخفاء' },
+    'auth.passwordPh': { en: 'At least 6 characters', fr: 'Au moins 6 caractères', ar: '6 أحرف على الأقل' },
+    'auth.enter': { en: 'Enter', fr: 'Entrer', ar: 'دخول' },
+    'auth.create': { en: 'Create log', fr: 'Créer un journal', ar: 'إنشاء سجل' },
+    'auth.noteLogin': { en: 'Already have a log? Enter your email and password.', fr: 'Vous avez déjà un journal ? Saisissez votre e-mail et mot de passe.', ar: 'لديك سجل بالفعل؟ أدخل بريدك وكلمة المرور.' },
+    'auth.noteRegister': { en: 'Choose an email and a password to start.', fr: 'Choisissez un e-mail et un mot de passe pour commencer.', ar: 'اختر بريداً وكلمة مرور للبدء.' },
+    'auth.cardLogin': { en: 'FOCUSLINE / MEMBER ACCESS', fr: 'FOCUSLINE / ACCÈS MEMBRE', ar: 'فوكاس لاين / دخول العضو' },
+    'auth.cardRegister': { en: 'FOCUSLINE / NEW MEMBER', fr: 'FOCUSLINE / NOUVEAU MEMBRE', ar: 'فوكاس لاين / عضو جديد' },
+    'auth.toggleLogin': { en: 'New here? Create a log', fr: 'Nouveau ici ? Créer un journal', ar: 'جديد هنا؟ أنشئ سجلاً' },
+    'auth.toggleRegister': { en: 'Already have a log? Enter', fr: 'Déjà un journal ? Entrer', ar: 'لديك سجل؟ ادخل' },
+    'auth.loggedOut': { en: 'Logged out. Enter your email and password.', fr: 'Déconnecté. Saisissez votre e-mail et votre mot de passe.', ar: 'تم تسجيل الخروج. أدخل بريدك وكلمة المرور.' },
+    'auth.errInvalid': { en: 'Enter a valid email and a password of at least 6 characters.', fr: 'Saisissez un e-mail valide et un mot de passe d’au moins 6 caractères.', ar: 'أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.' },
+    'auth.errTaken': { en: 'That email already has a log. Enter instead.', fr: 'Cet e-mail possède déjà un journal. Connectez-vous plutôt.', ar: 'هذا البريد لديه سجل بالفعل. سجّل الدخول بدلاً من ذلك.' },
+    'auth.errWrong': { en: 'Wrong email or password.', fr: 'E-mail ou mot de passe incorrect.', ar: 'بريد أو كلمة مرور خاطئة.' },
+
+    'hello': { en: 'Hello', fr: 'Bonjour', ar: 'مرحباً' },
+    'hello.friend': { en: 'there', fr: 'là', ar: 'هناك' },
+    'app.tag': { en: 'Your study log', fr: 'Votre journal d’étude', ar: 'سجل دراستك' },
+    'app.title': { en: 'What did you study today?', fr: 'Qu’avez-vous étudié aujourd’hui ?', ar: 'ماذا درست اليوم؟' },
+    'app.export': { en: 'Export CSV', fr: 'Exporter CSV', ar: 'تصدير CSV' },
+    'app.logout': { en: 'Log out', fr: 'Déconnexion', ar: 'خروج' },
+
+    'today.title': { en: 'Today’s session', fr: 'Séance du jour', ar: 'جلسة اليوم' },
+    'today.minutesPh': { en: 'Minutes studied', fr: 'Minutes étudiées', ar: 'دقائق الدراسة' },
+    'today.save': { en: 'Save session', fr: 'Enregistrer', ar: 'حفظ الجلسة' },
+    'today.focus': { en: 'Focus', fr: 'Concentration', ar: 'التركيز' },
+    'today.subjects': { en: 'Subjects', fr: 'Matières', ar: 'المواد' },
+    'today.notePh': { en: 'One line about the session…', fr: 'Une ligne sur la séance…', ar: 'سطر واحد عن الجلسة…' },
+    'today.noteEditPh': { en: 'Edit your line for today…', fr: 'Modifiez votre ligne du jour…', ar: 'عدّل سطر اليوم…' },
+    'today.saved': { en: 'Saved at {time} — edit and save again', fr: 'Enregistré à {time} — modifiez et réenregistrez', ar: 'تم الحفظ في {time} — عدّل واحفظ مجدداً' },
+    'today.todayWord': { en: 'today', fr: 'aujourd’hui', ar: 'اليوم' },
+    'today.notLogged': { en: 'Not logged yet', fr: 'Pas encore enregistré', ar: 'لم يُسجّل بعد' },
+
+    'timer.title': { en: 'Focus timer', fr: 'Minuteur de concentration', ar: 'مؤقت التركيز' },
+    'timer.focus': { en: 'FOCUS', fr: 'CONCENTRATION', ar: 'تركيز' },
+    'timer.break': { en: 'BREAK', fr: 'PAUSE', ar: 'استراحة' },
+    'timer.start': { en: 'Start', fr: 'Démarrer', ar: 'ابدأ' },
+    'timer.pause': { en: 'Pause', fr: 'Pause', ar: 'إيقاف مؤقت' },
+    'timer.reset': { en: 'Reset', fr: 'Réinitialiser', ar: 'إعادة ضبط' },
+    'timer.note': { en: 'Finish a block and it fills the form for you.', fr: 'Terminez un bloc et il remplit le formulaire pour vous.', ar: 'أكمل فترة وستُملأ الاستمارة تلقائياً.' },
+    'timer.runningFocus': { en: 'Focusing. Stay with it.', fr: 'Concentration en cours. Restez focus.', ar: 'التركيز جارٍ. واصل.' },
+    'timer.runningBreak': { en: 'Break time. Step away from the screen.', fr: 'Pause. Éloignez-vous de l’écran.', ar: 'وقت الاستراحة. ابتعد عن الشاشة.' },
+    'timer.paused': { en: 'Paused.', fr: 'En pause.', ar: 'متوقف مؤقتاً.' },
+    'timer.doneFocus': { en: '25m added to the form. Save the session, or start a break.', fr: '25 min ajoutées au formulaire. Enregistrez la séance ou lancez une pause.', ar: 'أُضيفت 25 دقيقة للاستمارة. احفظ الجلسة أو ابدأ استراحة.' },
+    'timer.doneBreak': { en: 'Break over. Ready for another focus block?', fr: 'Pause terminée. Prêt pour un autre bloc ?', ar: 'انتهت الاستراحة. جاهز لفترة أخرى؟' },
+    'timer.autoNote': { en: 'Focus block complete', fr: 'Bloc de concentration terminé', ar: 'اكتملت فترة التركيز' },
+
+    'goal.label': { en: 'WEEKLY GOAL', fr: 'OBJECTIF HEBDOMADAIRE', ar: 'الهدف الأسبوعي' },
+    'goal.of': { en: 'of goal', fr: 'de l’objectif', ar: 'من الهدف' },
+    'goal.edit': { en: 'Goal', fr: 'Objectif', ar: 'الهدف' },
+    'goal.hour': { en: 'h', fr: 'h', ar: 'ساعة' },
+
+    'num.streak': { en: 'day streak', fr: 'jours de série', ar: 'يوم متتالي' },
+    'num.week': { en: 'this week', fr: 'cette semaine', ar: 'هذا الأسبوع' },
+    'num.sessions': { en: 'sessions', fr: 'séances', ar: 'جلسات' },
+
+    'week.title': { en: 'Last seven days', fr: 'Sept derniers jours', ar: 'آخر سبعة أيام' },
+    'week.none': { en: 'No sessions yet', fr: 'Aucune séance pour l’instant', ar: 'لا توجد جلسات بعد' },
+    'week.mostly': { en: 'Mostly {subject}', fr: 'Principalement {subject}', ar: 'غالباً {subject}' },
+    'week.hours': { en: '{hours}h this week', fr: '{hours}h cette semaine', ar: '{hours} ساعة هذا الأسبوع' },
+
+    'chart.title': { en: 'Study line', fr: 'Courbe d’étude', ar: 'خط الدراسة' },
+    'chart.legend': { en: 'minutes per day', fr: 'minutes par jour', ar: 'دقائق في اليوم' },
+    'chart.aria': { en: 'Minutes studied over the last seven days', fr: 'Minutes étudiées sur les sept derniers jours', ar: 'الدقائق المدروسة خلال الأيام السبعة الماضية' },
+
+    'donut.title': { en: 'Where the time went', fr: 'Où est passé le temps', ar: 'أين ذهب الوقت' },
+    'donut.legend': { en: 'last 7 days', fr: '7 derniers jours', ar: 'آخر 7 أيام' },
+    'donut.total': { en: 'total', fr: 'total', ar: 'الإجمالي' },
+    'donut.empty': { en: 'Add subjects to a session to see the split.', fr: 'Ajoutez des matières à une séance pour voir la répartition.', ar: 'أضف مواد لجلسة لعرض التوزيع.' },
+
+    'heat.title': { en: 'Last 30 days', fr: '30 derniers jours', ar: 'آخر 30 يوماً' },
+    'heat.less': { en: 'less', fr: 'moins', ar: 'أقل' },
+    'heat.more': { en: 'more', fr: 'plus', ar: 'أكثر' },
+    'heat.active': { en: 'active', fr: 'actifs', ar: 'نشط' },
+    'heat.aria': { en: 'Study activity over the last 30 days', fr: 'Activité d’étude sur les 30 derniers jours', ar: 'نشاط الدراسة خلال آخر 30 يوماً' },
+
+    'badge.title': { en: 'Badges', fr: 'Badges', ar: 'الشارات' },
+    'badge.count': { en: 'unlocked', fr: 'débloqués', ar: 'مفتوحة' },
+    'badge.unlocked': { en: 'Unlocked', fr: 'Débloqué', ar: 'مفتوحة' },
+    'badge.streak.name': { en: '7-day streak', fr: 'Série de 7 jours', ar: 'سلسلة 7 أيام' },
+    'badge.streak.desc': { en: 'Study seven days in a row', fr: 'Étudiez sept jours d’affilée', ar: 'ادرس سبعة أيام متتالية' },
+    'badge.week.name': { en: '10h week', fr: 'Semaine de 10 h', ar: 'أسبوع 10 ساعات' },
+    'badge.week.desc': { en: 'Log ten hours in one week', fr: 'Enregistrez dix heures en une semaine', ar: 'سجّل عشر ساعات في أسبوع' },
+    'badge.subjects.name': { en: '5 subjects', fr: '5 matières', ar: '5 مواد' },
+    'badge.subjects.desc': { en: 'Try five different subjects', fr: 'Essayez cinq matières différentes', ar: 'جرّب خمس مواد مختلفة' },
+
+    'hist.title': { en: 'Recent sessions', fr: 'Séances récentes', ar: 'الجلسات الأخيرة' },
+    'hist.filter': { en: 'Subject', fr: 'Matière', ar: 'المادة' },
+    'hist.all': { en: 'All', fr: 'Toutes', ar: 'الكل' },
+    'hist.empty': { en: 'Nothing logged yet. Your first session will appear here.', fr: 'Rien encore enregistré. Votre première séance apparaîtra ici.', ar: 'لم يُسجّل شيء بعد. ستظهر أول جلسة هنا.' },
+    'hist.none': { en: 'No sessions with {subject}.', fr: 'Aucune séance en {subject}.', ar: 'لا توجد جلسات في {subject}.' },
+    'hist.noNote': { en: 'No note', fr: 'Pas de note', ar: 'بدون ملاحظة' },
+
+    'foot.auth': { en: 'Saved in this browser only. This is a local demo login, not a secure account.', fr: 'Enregistré uniquement dans ce navigateur. Connexion locale de démonstration, pas un compte sécurisé.', ar: 'محفوظ في هذا المتصفح فقط. تسجيل دخول محلي للتجربة، وليس حساباً آمناً.' },
+    'foot.app': { en: 'Everything stays in this browser. Clear your browser data and the log is gone.', fr: 'Tout reste dans ce navigateur. Supprimez les données du navigateur et le journal disparaît.', ar: 'كل شيء محفوظ في هذا المتصفح. امسح بيانات المتصفح وسيختفي السجل.' },
+
+    'csv.date': { en: 'Date', fr: 'Date', ar: 'التاريخ' },
+    'csv.saved': { en: 'Saved', fr: 'Enregistré', ar: 'وقت الحفظ' },
+    'csv.minutes': { en: 'Minutes', fr: 'Minutes', ar: 'الدقائق' },
+    'csv.focus': { en: 'Focus', fr: 'Concentration', ar: 'التركيز' },
+    'csv.subjects': { en: 'Subjects', fr: 'Matières', ar: 'المواد' },
+    'csv.note': { en: 'Note', fr: 'Note', ar: 'ملاحظة' },
+
+    'level.scattered': { en: 'Scattered', fr: 'Dispersé', ar: 'مشتت' },
+    'level.light': { en: 'Light', fr: 'Léger', ar: 'خفيف' },
+    'level.steady': { en: 'Steady', fr: 'Régulier', ar: 'ثابت' },
+    'level.focused': { en: 'Focused', fr: 'Concentré', ar: 'مركّز' },
+    'level.deep': { en: 'Deep', fr: 'Profond', ar: 'عميق' },
+
+    'subject.SQL': { en: 'SQL', fr: 'SQL', ar: 'SQL' },
+    'subject.Excel': { en: 'Excel', fr: 'Excel', ar: 'Excel' },
+    'subject.Power BI': { en: 'Power BI', fr: 'Power BI', ar: 'Power BI' },
+    'subject.HTML/CSS': { en: 'HTML/CSS', fr: 'HTML/CSS', ar: 'HTML/CSS' },
+    'subject.JavaScript': { en: 'JavaScript', fr: 'JavaScript', ar: 'JavaScript' },
+    'subject.French': { en: 'French', fr: 'Français', ar: 'الفرنسية' },
+    'subject.Other': { en: 'Other', fr: 'Autre', ar: 'أخرى' }
+  };
 
   const auth = $('auth');
   const app = $('app');
@@ -30,6 +171,7 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let users = load(USERS_KEY, {});
   let session = load(SESSION_KEY, null);
+  let lang = load(LANG_KEY, 'en');
   let current = null;
   let mode = 'login';
   let chosenLevel = 'steady';
@@ -38,6 +180,10 @@
   let timerSeconds = 25 * 60;
   let timerRunning = false;
   let timerId = null;
+  let DAYS = DAYS_I18N[lang] || DAYS_I18N.en;
+  let MONTHS = MONTHS_I18N[lang] || MONTHS_I18N.en;
+
+  if (['en', 'fr', 'ar'].indexOf(lang) === -1) lang = 'en';
 
   /* ---------- Helpers ---------- */
   function load(key, fallback) {
@@ -58,6 +204,29 @@
       if (session) localStorage.setItem(SESSION_KEY, session);
       else localStorage.removeItem(SESSION_KEY);
     } catch (error) { /* blocked */ }
+  }
+
+  function saveLang() {
+    try { localStorage.setItem(LANG_KEY, JSON.stringify(lang)); } catch (error) { /* blocked */ }
+  }
+
+  function t(key, vars) {
+    const entry = I18N[key];
+    let value = entry ? (entry[lang] || entry.en || key) : key;
+    if (vars) Object.keys(vars).forEach(name => {
+      value = value.split('{' + name + '}').join(String(vars[name]));
+    });
+    return value;
+  }
+
+  function subjectLabel(key) {
+    const entry = I18N['subject.' + key];
+    return entry ? (entry[lang] || entry.en || key) : key;
+  }
+
+  function levelLabel(key) {
+    const entry = I18N['level.' + key];
+    return entry ? (entry[lang] || entry.en || key) : key;
   }
 
   function pad(number) {
@@ -137,9 +306,54 @@
     return pad(date.getHours()) + ':' + pad(date.getMinutes());
   }
 
+  /* ---------- Language ---------- */
+  function applyTranslations() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    DAYS = DAYS_I18N[lang] || DAYS_I18N.en;
+    MONTHS = MONTHS_I18N[lang] || MONTHS_I18N.en;
+
+    document.title = t('meta.title');
+    const description = document.querySelector('meta[name="description"]');
+    if (description) description.content = t('meta.description');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+
+    $('langSwitch').querySelectorAll('button').forEach(button =>
+      button.classList.toggle('active', button.dataset.lang === lang)
+    );
+    updateClock();
+  }
+
+  function setLang(next) {
+    if (next === lang) return;
+    lang = next;
+    saveLang();
+    applyTranslations();
+    buildPickers();
+    buildHistoryFilter();
+    selectLevel(chosenLevel);
+    updateSubjectButtons();
+    setMode(mode);
+    if (current) {
+      render();
+      if (timerRunning) {
+        $('timerNote').textContent = timerMode === 'focus' ? t('timer.runningFocus') : t('timer.runningBreak');
+      }
+    }
+  }
+
+  $('langSwitch').addEventListener('click', event => {
+    const button = event.target.closest('button[data-lang]');
+    if (button) setLang(button.dataset.lang);
+  });
+
   /* ---------- Pickers ---------- */
   function buildPickers() {
     const levelBox = $('levels');
+    levelBox.replaceChildren();
     LEVELS.forEach(level => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -150,19 +364,20 @@
 
       const dot = document.createElement('i');
       const label = document.createElement('span');
-      label.textContent = level.label;
+      label.textContent = levelLabel(level.key);
       button.append(dot, label);
       button.addEventListener('click', () => selectLevel(level.key));
       levelBox.appendChild(button);
     });
 
     const tagBox = $('tags');
+    tagBox.replaceChildren();
     SUBJECTS.forEach(name => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'tag';
       button.dataset.tag = name;
-      button.textContent = name;
+      button.textContent = subjectLabel(name);
       button.addEventListener('click', () => toggleSubject(name));
       tagBox.appendChild(button);
     });
@@ -188,19 +403,34 @@
     updateSubjectButtons();
   }
 
+  function buildHistoryFilter() {
+    const select = $('historyFilter');
+    const previous = select.value;
+    select.replaceChildren();
+    const all = document.createElement('option');
+    all.value = '';
+    all.textContent = t('hist.all');
+    select.appendChild(all);
+    SUBJECTS.forEach(name => {
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = subjectLabel(name);
+      select.appendChild(option);
+    });
+    select.value = previous;
+  }
+
   /* ---------- Login ---------- */
   function setMode(next) {
     mode = next;
-    $('authSubmit').textContent = mode === 'login' ? 'Enter' : 'Create log';
-    $('toggleMode').textContent = mode === 'login' ? 'New here? Create a log' : 'Already have a log? Enter';
+    $('authSubmitLabel').textContent = t(mode === 'login' ? 'auth.enter' : 'auth.create');
+    $('toggleMode').textContent = t(mode === 'login' ? 'auth.toggleLogin' : 'auth.toggleRegister');
     const note = $('authNote');
-    note.textContent = mode === 'login'
-      ? 'Already have a log? Enter your email and password.'
-      : 'Choose an email and a password to start.';
+    note.textContent = t(mode === 'login' ? 'auth.noteLogin' : 'auth.noteRegister');
     note.classList.remove('error');
-    $('cardKind').textContent = mode === 'login' ? 'FOCUSLINE / MEMBER ACCESS' : 'FOCUSLINE / NEW MEMBER';
+    $('cardKind').textContent = t(mode === 'login' ? 'auth.cardLogin' : 'auth.cardRegister');
     $('password').type = 'password';
-    $('showPassword').textContent = 'Show';
+    $('showPassword').textContent = t('auth.show');
     authCard.classList.remove('accepted');
   }
 
@@ -224,7 +454,7 @@
     const input = $('password');
     const reveal = input.type === 'password';
     input.type = reveal ? 'text' : 'password';
-    $('showPassword').textContent = reveal ? 'Hide' : 'Show';
+    $('showPassword').textContent = t(reveal ? 'auth.hide' : 'auth.show');
   });
 
   $('authForm').addEventListener('submit', event => {
@@ -235,21 +465,21 @@
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
     if (!validEmail || password.length < 6) {
-      note.textContent = 'Enter a valid email and a password of at least 6 characters.';
+      note.textContent = t('auth.errInvalid');
       note.classList.add('error');
       return;
     }
 
     if (mode === 'register') {
       if (users[email]) {
-        note.textContent = 'That email already has a log. Enter instead.';
+        note.textContent = t('auth.errTaken');
         note.classList.add('error');
         return;
       }
       users[email] = { email: email, password: password, goalHours: 10, entries: {} };
     } else {
       if (!users[email] || users[email].password !== password) {
-        note.textContent = 'Wrong email or password.';
+        note.textContent = t('auth.errWrong');
         note.classList.add('error');
         return;
       }
@@ -282,7 +512,7 @@
     chosenSubjects = [];
     updateSubjectButtons();
     setMode('login');
-    $('authNote').textContent = 'Logged out. Enter your email and password.';
+    $('authNote').textContent = t('auth.loggedOut');
     $('email').focus();
   });
 
@@ -301,7 +531,7 @@
       current.goalHours = 10;
       saveUsers();
     }
-    $('hello').textContent = 'Hello, ' + (current.email.split('@')[0] || 'there');
+    $('hello').textContent = t('hello') + ', ' + (current.email.split('@')[0] || t('hello.friend'));
     render();
   }
 
@@ -366,15 +596,16 @@
     });
 
     if (!weekEntries.length) {
-      $('patternNote').textContent = 'No sessions yet';
+      $('patternNote').textContent = t('week.none');
       return;
     }
 
     const subjects = weekEntries.reduce((all, entry) => all.concat(Array.isArray(entry.subjects) ? entry.subjects : []), []);
     const subject = mostCommon(subjects);
-    const total = weekEntries.reduce((sum, entry) => sum + (Number(entry.minutes) || 0), 0);
-    $('patternNote').textContent = (subject ? 'Mostly ' + subject.toLowerCase() + ' · ' : '') +
-      (total / 60).toFixed(1).replace(/\.0$/, '') + 'h this week';
+    const hours = (weekEntries.reduce((sum, entry) => sum + (Number(entry.minutes) || 0), 0) / 60).toFixed(1).replace(/\.0$/, '');
+    $('patternNote').textContent =
+      (subject ? t('week.mostly', { subject: subjectLabel(subject) }) + ' · ' : '') +
+      t('week.hours', { hours: hours });
   }
 
   function renderBreakdown(weekEntries) {
@@ -396,7 +627,7 @@
       $('donutTotal').textContent = '0h';
       const empty = document.createElement('p');
       empty.className = 'subject-empty';
-      empty.textContent = 'Add subjects to a session to see the split.';
+      empty.textContent = t('donut.empty');
       list.appendChild(empty);
       return;
     }
@@ -419,7 +650,7 @@
       const dot = document.createElement('i');
       const name = document.createElement('span');
       name.className = 'name';
-      name.textContent = subject;
+      name.textContent = subjectLabel(subject);
       const value = document.createElement('span');
       value.className = 'val';
       value.textContent = Math.round((totals[subject] / total) * 100) + '% · ' +
@@ -449,7 +680,7 @@
       box.appendChild(cell);
     });
 
-    $('heatmapNote').textContent = active + ' active · ' +
+    $('heatmapNote').textContent = active + ' ' + t('heat.active') + ' · ' +
       (total / 60).toFixed(1).replace(/\.0$/, '') + 'h';
   }
 
@@ -465,9 +696,9 @@
     });
 
     const list = [
-      { icon: '🔥', name: '7-day streak', desc: 'Study seven days in a row', earned: streak >= 7 },
-      { icon: '⏱️', name: '10h week', desc: 'Log ten hours in one week', earned: weekMinutes >= 600 },
-      { icon: '🎯', name: '5 subjects', desc: 'Try five different subjects', earned: Object.keys(tried).length >= 5 }
+      { icon: '🔥', name: t('badge.streak.name'), desc: t('badge.streak.desc'), earned: streak >= 7 },
+      { icon: '⏱️', name: t('badge.week.name'), desc: t('badge.week.desc'), earned: weekMinutes >= 600 },
+      { icon: '🎯', name: t('badge.subjects.name'), desc: t('badge.subjects.desc'), earned: Object.keys(tried).length >= 5 }
     ];
 
     list.forEach(item => {
@@ -483,7 +714,7 @@
       const name = document.createElement('strong');
       name.textContent = item.name;
       const desc = document.createElement('span');
-      desc.textContent = item.earned ? 'Unlocked' : item.desc;
+      desc.textContent = item.earned ? t('badge.unlocked') : item.desc;
       copy.append(name, desc);
 
       badge.append(icon, copy);
@@ -491,7 +722,7 @@
     });
 
     const earned = list.filter(item => item.earned).length;
-    $('badgeCount').textContent = earned + ' / ' + list.length + ' unlocked';
+    $('badgeCount').textContent = earned + ' / ' + list.length + ' ' + t('badge.count');
   }
 
   function drawChart(values) {
@@ -585,9 +816,7 @@
     if (!keys.length) {
       const empty = document.createElement('p');
       empty.className = 'history-empty';
-      empty.textContent = filter
-        ? 'No sessions with ' + filter + '.'
-        : 'Nothing logged yet. Your first session will appear here.';
+      empty.textContent = filter ? t('hist.none', { subject: subjectLabel(filter) }) : t('hist.empty');
       box.appendChild(empty);
       return;
     }
@@ -615,12 +844,12 @@
 
       const text = document.createElement('span');
       text.className = 'text';
-      text.textContent = entry.note || 'No note';
+      text.textContent = entry.note || t('hist.noNote');
       text.title = entry.note || '';
 
       const meta = document.createElement('span');
       meta.className = 'meta';
-      meta.textContent = (entry.subjects || []).join(', ') || '—';
+      meta.textContent = (entry.subjects || []).map(subjectLabel).join(', ') || '—';
 
       row.append(dateEl, amount, text, meta);
       box.appendChild(row);
@@ -646,9 +875,9 @@
     selectLevel(chosenLevel);
     updateSubjectButtons();
     $('todayLabel').textContent = todayEntry
-      ? 'Saved at ' + (savedTime(todayEntry.savedAt) || 'today') + ' — edit and save again'
-      : 'Not logged yet';
-    $('note').placeholder = todayEntry ? 'Edit your line for today…' : 'One line about the session…';
+      ? t('today.saved', { time: savedTime(todayEntry.savedAt) || t('today.todayWord') })
+      : t('today.notLogged');
+    $('note').placeholder = t(todayEntry ? 'today.noteEditPh' : 'today.notePh');
 
     renderNumbers(weekEntries);
     renderWeek(weekEntries);
@@ -679,6 +908,8 @@
     if (event.key === 'Enter') $('saveEntry').click();
   });
 
+  $('historyFilter').addEventListener('change', renderHistory);
+
   if ('ResizeObserver' in window) {
     new ResizeObserver(() => {
       if (!current) return;
@@ -693,8 +924,8 @@
   /* ---------- Pomodoro ---------- */
   function updateTimerDisplay() {
     $('timerDisplay').textContent = formatTime(timerSeconds);
-    $('timerStatus').textContent = (timerMode === 'focus' ? 'FOCUS' : 'BREAK') + ' / ' + Math.ceil(timerSeconds / 60);
-    $('timerStart').textContent = timerRunning ? 'Pause' : 'Start';
+    $('timerStatus').textContent = t(timerMode === 'focus' ? 'timer.focus' : 'timer.break') + ' / ' + Math.ceil(timerSeconds / 60);
+    $('timerStart').textContent = t(timerRunning ? 'timer.pause' : 'timer.start');
   }
 
   function stopTimer() {
@@ -718,12 +949,12 @@
     if (timerMode === 'focus') {
       const minutes = Math.max(0, Number($('minutes').value) || 0);
       $('minutes').value = String(clamp(minutes + 25, 0, 1440));
-      if (!$('note').value.trim()) $('note').value = 'Focus block complete';
-      $('timerNote').textContent = '25m added to the form. Save the session, or start a break.';
+      if (!$('note').value.trim()) $('note').value = t('timer.autoNote');
+      $('timerNote').textContent = t('timer.doneFocus');
       timerMode = 'break';
       timerSeconds = 5 * 60;
     } else {
-      $('timerNote').textContent = 'Break over. Ready for another focus block?';
+      $('timerNote').textContent = t('timer.doneBreak');
       timerMode = 'focus';
       timerSeconds = 25 * 60;
     }
@@ -741,20 +972,18 @@
       clearInterval(timerId);
       timerId = null;
       timerRunning = false;
-      $('timerNote').textContent = 'Paused.';
+      $('timerNote').textContent = t('timer.paused');
     } else {
       timerRunning = true;
       timerId = setInterval(tick, 1000);
-      $('timerNote').textContent = timerMode === 'focus'
-        ? 'Focusing. Stay with it.'
-        : 'Break time. Step away from the screen.';
+      $('timerNote').textContent = t(timerMode === 'focus' ? 'timer.runningFocus' : 'timer.runningBreak');
     }
     updateTimerDisplay();
   });
 
   $('timerReset').addEventListener('click', () => {
     stopTimer();
-    $('timerNote').textContent = 'Finish a block and it fills the form for you.';
+    $('timerNote').textContent = t('timer.note');
   });
 
   /* ---------- Weekly goal ---------- */
@@ -769,17 +998,17 @@
   /* ---------- Export CSV ---------- */
   function exportCsv() {
     const keys = Object.keys(current.entries || {}).sort().reverse();
-    const rows = [['Date', 'Saved', 'Minutes', 'Focus', 'Subjects', 'Note']];
+    const rows = [[t('csv.date'), t('csv.saved'), t('csv.minutes'), t('csv.focus'), t('csv.subjects'), t('csv.note')]];
 
     keys.forEach(key => {
       const entry = current.entries[key];
-      const level = LEVELS.find(item => item.key === entry.level);
+      const level = levelByKey(entry.level);
       rows.push([
         key,
         entry.savedAt ? new Date(entry.savedAt).toLocaleString() : '',
         String(Number(entry.minutes) || 0),
-        level ? level.label : '',
-        (entry.subjects || []).join('; '),
+        level ? levelLabel(level.key) : '',
+        (entry.subjects || []).map(subjectLabel).join('; '),
         entry.note || ''
       ]);
     });
@@ -803,23 +1032,12 @@
     if (current) exportCsv();
   });
 
-  /* ---------- History filter ---------- */
-  function buildHistoryFilter() {
-    const select = $('historyFilter');
-    SUBJECTS.forEach(name => {
-      const option = document.createElement('option');
-      option.value = name;
-      option.textContent = name;
-      select.appendChild(option);
-    });
-    select.addEventListener('change', renderHistory);
-  }
-
   /* ---------- Start ---------- */
-  updateClock();
-  setInterval(updateClock, 1000);
+  applyTranslations();
   buildPickers();
   buildHistoryFilter();
+  updateTimerDisplay();
   setMode('login');
+  setInterval(updateClock, 1000);
   if (session && users[session]) showApp();
 })();
