@@ -1,20 +1,20 @@
-/* moodline. — a private daily mood log with a chart, streaks and patterns. */
+/* focusline. — a private study log with a chart and streaks. */
 
 (function () {
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const USERS_KEY = 'moodline_users';
-  const SESSION_KEY = 'moodline_session';
+  const USERS_KEY = 'focusline_users';
+  const SESSION_KEY = 'focusline_session';
 
-  const MOODS = [
-    { key: 'heavy', label: 'Heavy', score: 1, color: '#4b4e6d' },
-    { key: 'low', label: 'Low', score: 2, color: '#6c7a89' },
-    { key: 'okay', label: 'Okay', score: 3, color: '#8ab6d6' },
-    { key: 'good', label: 'Good', score: 4, color: '#f4a261' },
-    { key: 'radiant', label: 'Radiant', score: 5, color: '#ffc857' }
+  const LEVELS = [
+    { key: 'scattered', label: 'Scattered', score: 1, color: '#6c7a89' },
+    { key: 'light', label: 'Light', score: 2, color: '#7aa6c2' },
+    { key: 'steady', label: 'Steady', score: 3, color: '#8ab6d6' },
+    { key: 'focused', label: 'Focused', score: 4, color: '#9b8cff' },
+    { key: 'deep', label: 'Deep', score: 5, color: '#5eead4' }
   ];
-  const TAGS = ['Work', 'Study', 'People', 'Rest', 'Health', 'Alone'];
+  const SUBJECTS = ['SQL', 'Excel', 'Power BI', 'HTML/CSS', 'JavaScript', 'French', 'Other'];
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   const auth = $('auth');
@@ -23,8 +23,8 @@
   let session = load(SESSION_KEY, null);
   let current = null;
   let mode = 'login';
-  let chosenMood = 'okay';
-  let chosenTags = [];
+  let chosenLevel = 'steady';
+  let chosenSubjects = [];
 
   /* ---------- Helpers ---------- */
   function load(key, fallback) {
@@ -74,8 +74,8 @@
     return result;
   }
 
-  function moodByKey(key) {
-    return MOODS.find(mood => mood.key === key);
+  function levelByKey(key) {
+    return LEVELS.find(level => level.key === key);
   }
 
   function entryFor(date) {
@@ -92,53 +92,53 @@
 
   /* ---------- Pickers ---------- */
   function buildPickers() {
-    const moodBox = $('moods');
-    MOODS.forEach(mood => {
+    const levelBox = $('levels');
+    LEVELS.forEach(level => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'mood';
-      button.dataset.mood = mood.key;
-      button.style.setProperty('--mood-colour', mood.color);
-      button.style.setProperty('--mood-soft', mood.color + '22');
+      button.className = 'level';
+      button.dataset.level = level.key;
+      button.style.setProperty('--level-colour', level.color);
+      button.style.setProperty('--level-soft', level.color + '22');
 
       const dot = document.createElement('i');
       const label = document.createElement('span');
-      label.textContent = mood.label;
+      label.textContent = level.label;
       button.append(dot, label);
-      button.addEventListener('click', () => selectMood(mood.key));
-      moodBox.appendChild(button);
+      button.addEventListener('click', () => selectLevel(level.key));
+      levelBox.appendChild(button);
     });
 
     const tagBox = $('tags');
-    TAGS.forEach(name => {
+    SUBJECTS.forEach(name => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'tag';
       button.dataset.tag = name;
       button.textContent = name;
-      button.addEventListener('click', () => toggleTag(name));
+      button.addEventListener('click', () => toggleSubject(name));
       tagBox.appendChild(button);
     });
   }
 
-  function selectMood(key) {
-    chosenMood = key;
-    document.querySelectorAll('.moods .mood').forEach(button =>
-      button.classList.toggle('selected', button.dataset.mood === key)
+  function selectLevel(key) {
+    chosenLevel = key;
+    document.querySelectorAll('.levels .level').forEach(button =>
+      button.classList.toggle('selected', button.dataset.level === key)
     );
   }
 
-  function updateTagButtons() {
+  function updateSubjectButtons() {
     $('tags').querySelectorAll('button').forEach(button =>
-      button.classList.toggle('selected', chosenTags.indexOf(button.dataset.tag) !== -1)
+      button.classList.toggle('selected', chosenSubjects.indexOf(button.dataset.tag) !== -1)
     );
   }
 
-  function toggleTag(name) {
-    const index = chosenTags.indexOf(name);
-    if (index === -1) chosenTags.push(name);
-    else chosenTags.splice(index, 1);
-    updateTagButtons();
+  function toggleSubject(name) {
+    const index = chosenSubjects.indexOf(name);
+    if (index === -1) chosenSubjects.push(name);
+    else chosenSubjects.splice(index, 1);
+    updateSubjectButtons();
   }
 
   /* ---------- Login ---------- */
@@ -197,9 +197,10 @@
     app.hidden = true;
     auth.hidden = false;
     $('pin').value = '';
+    $('minutes').value = '';
     $('note').value = '';
-    chosenTags = [];
-    updateTagButtons();
+    chosenSubjects = [];
+    updateSubjectButtons();
     setMode('login');
     $('authNote').textContent = 'Logged out. Enter your name and PIN.';
     $('username').focus();
@@ -234,71 +235,54 @@
     return count;
   }
 
-  function renderNumbers() {
-    const week = lastDays(7).map(entryFor).filter(Boolean);
-    const totalScore = week.reduce((sum, entry) => {
-      const mood = moodByKey(entry.mood);
-      return sum + (mood ? mood.score : 0);
-    }, 0);
-
+  function renderNumbers(weekEntries) {
+    const minutes = weekEntries.reduce((sum, entry) => sum + (Number(entry.minutes) || 0), 0);
     $('streak').textContent = String(currentStreak());
-    $('average').textContent = week.length ? (totalScore / week.length).toFixed(1) : '—';
-    $('entries').textContent = String(Object.keys(current.entries || {}).length);
+    $('hours').textContent = (minutes / 60).toFixed(1).replace(/\.0$/, '') + 'h';
+    $('sessions').textContent = String(Object.keys(current.entries || {}).length);
   }
 
-  function renderWeek() {
+  function renderWeek(weekEntries) {
     const box = $('week');
     box.replaceChildren();
-    const entries = [];
-
-    lastDays(7).forEach(date => {
+    const values = lastDays(7).map(date => {
       const entry = entryFor(date);
-      const mood = entry ? moodByKey(entry.mood) : null;
-      if (entry) entries.push(entry);
+      return { date: date, minutes: entry ? Number(entry.minutes) || 0 : 0, entry: entry };
+    });
+    const max = Math.max(60, Math.max.apply(null, values.map(item => item.minutes)));
 
-      const orb = document.createElement('div');
-      orb.className = 'orb' + (entry ? '' : ' empty');
-      orb.style.setProperty('--mood-colour', mood ? mood.color : '');
-      orb.style.setProperty('--mood-soft', mood ? mood.color + '22' : '');
+    values.forEach(item => {
+      const day = document.createElement('div');
+      day.className = 'bar-day' + (item.entry ? '' : ' empty');
+      day.style.setProperty('--height', item.minutes ? Math.max(4, (item.minutes / max) * 100) + '%' : '0%');
 
-      const ball = document.createElement('div');
-      ball.className = 'ball';
-      const inner = document.createElement('i');
-      ball.appendChild(inner);
+      const track = document.createElement('div');
+      track.className = 'bar-track';
+      const fill = document.createElement('div');
+      fill.className = 'bar-fill';
+      track.appendChild(fill);
 
       const label = document.createElement('span');
       label.className = 'day';
-      label.textContent = DAYS[date.getDay()];
+      label.textContent = DAYS[item.date.getDay()];
 
-      orb.append(ball, label);
-      box.appendChild(orb);
+      day.append(track, label);
+      box.appendChild(day);
     });
 
-    if (!entries.length) {
-      $('patternNote').textContent = 'No check-ins yet';
+    if (!weekEntries.length) {
+      $('patternNote').textContent = 'No sessions yet';
       return;
     }
 
-    const mood = moodByKey(mostCommon(entries.map(entry => entry.mood)));
-    const tagValues = entries.reduce((all, entry) => all.concat(Array.isArray(entry.tags) ? entry.tags : []), []);
-    const tag = mostCommon(tagValues);
-    $('patternNote').textContent = 'Mostly ' + (mood ? mood.label.toLowerCase() : 'mixed') +
-      (tag ? ' · ' + tag.toLowerCase() + ' often' : '');
+    const subjects = weekEntries.reduce((all, entry) => all.concat(Array.isArray(entry.subjects) ? entry.subjects : []), []);
+    const subject = mostCommon(subjects);
+    const total = weekEntries.reduce((sum, entry) => sum + (Number(entry.minutes) || 0), 0);
+    $('patternNote').textContent = (subject ? 'Mostly ' + subject.toLowerCase() + ' · ' : '') +
+      (total / 60).toFixed(1).replace(/\.0$/, '') + 'h this week';
   }
 
-  function roundedRect(ctx, x, y, width, height, radius) {
-    const r = Math.max(0, Math.min(radius, width / 2, height / 2));
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + width, y, x + width, y + height, r);
-    ctx.arcTo(x + width, y + height, x, y + height, r);
-    ctx.arcTo(x, y + height, x, y, r);
-    ctx.arcTo(x, y, x + width, y, r);
-    ctx.closePath();
-  }
-
-  function drawChart() {
-    if (!current) return;
+  function drawChart(values) {
     const canvas = $('chart');
     const rect = canvas.getBoundingClientRect();
     if (rect.width < 1 || rect.height < 1) return;
@@ -312,39 +296,38 @@
 
     const width = rect.width;
     const height = rect.height;
-    const pad = { left: 34, right: 14, top: 16, bottom: 28 };
+    const pad = { left: 42, right: 14, top: 16, bottom: 28 };
     const plotW = width - pad.left - pad.right;
     const plotH = height - pad.top - pad.bottom;
-    const y = score => pad.top + plotH - ((score - 1) / 4) * plotH;
+    const max = Math.max(60, Math.max.apply(null, values.map(item => item.minutes)) * 1.1);
+    const y = minutes => pad.top + plotH - (minutes / max) * plotH;
     const slot = plotW / 6;
 
     const styles = getComputedStyle(document.documentElement);
-    const muted = styles.getPropertyValue('--muted').trim() || '#706b63';
-    const accent = styles.getPropertyValue('--accent').trim() || '#e0533a';
-    const line = styles.getPropertyValue('--line').trim() || 'rgba(22,22,22,.13)';
+    const muted = styles.getPropertyValue('--muted').trim() || '#9aa3bb';
+    const accent = styles.getPropertyValue('--accent').trim() || '#9b8cff';
+    const line = styles.getPropertyValue('--line').trim() || 'rgba(244,242,237,.14)';
     const mono = styles.getPropertyValue('--mono').trim() || 'monospace';
 
     ctx.font = '10px ' + mono;
     ctx.fillStyle = muted;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    for (let score = 1; score <= 5; score++) {
-      const lineY = y(score);
+    [0, max / 2, max].forEach(value => {
+      const lineY = y(value);
       ctx.beginPath();
       ctx.moveTo(pad.left, lineY);
       ctx.lineTo(width - pad.right, lineY);
       ctx.strokeStyle = line;
       ctx.lineWidth = 1;
       ctx.stroke();
-      ctx.fillText(String(score), pad.left - 8, lineY);
-    }
+      ctx.fillText(Math.round(value) + 'm', pad.left - 8, lineY);
+    });
 
-    const days = lastDays(7);
-    const points = days.map((date, index) => {
-      const entry = entryFor(date);
-      const mood = entry && moodByKey(entry.mood);
-      if (!mood) return null;
-      return { x: pad.left + slot * index, y: y(mood.score), mood: mood };
+    const points = values.map((item, index) => {
+      if (!item.entry || !item.minutes) return null;
+      const level = levelByKey(item.entry.level) || LEVELS[2];
+      return { x: pad.left + slot * index, y: y(item.minutes), colour: level.color };
     });
 
     ctx.beginPath();
@@ -361,12 +344,11 @@
     ctx.stroke();
 
     points.forEach(point => {
-      if (!point) return;
       ctx.beginPath();
       ctx.arc(point.x, point.y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = point.mood.color;
+      ctx.fillStyle = point.colour;
       ctx.fill();
-      ctx.strokeStyle = '#fff';
+      ctx.strokeStyle = '#0f1220';
       ctx.lineWidth = 2;
       ctx.stroke();
     });
@@ -374,8 +356,8 @@
     ctx.fillStyle = muted;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    days.forEach((date, index) => {
-      ctx.fillText(DAYS[date.getDay()], pad.left + slot * index, height - pad.bottom + 8);
+    values.forEach((item, index) => {
+      ctx.fillText(DAYS[item.date.getDay()], pad.left + slot * index, height - pad.bottom + 8);
     });
   }
 
@@ -387,26 +369,25 @@
     if (!keys.length) {
       const empty = document.createElement('p');
       empty.className = 'history-empty';
-      empty.textContent = 'Nothing logged yet. Your first check-in will appear here.';
+      empty.textContent = 'Nothing logged yet. Your first session will appear here.';
       box.appendChild(empty);
       return;
     }
 
     keys.forEach(key => {
       const entry = current.entries[key];
-      const mood = moodByKey(entry.mood) || MOODS[2];
       const date = parseKey(key);
 
       const row = document.createElement('div');
       row.className = 'line-item';
-      row.style.setProperty('--mood-colour', mood.color);
 
       const dateEl = document.createElement('span');
       dateEl.className = 'date';
       dateEl.textContent = DAYS[date.getDay()] + ' ' + date.getDate();
 
-      const swatch = document.createElement('span');
-      swatch.className = 'swatch';
+      const amount = document.createElement('span');
+      amount.className = 'amount';
+      amount.textContent = (Number(entry.minutes) || 0) + 'm';
 
       const text = document.createElement('span');
       text.className = 'text';
@@ -415,53 +396,68 @@
 
       const meta = document.createElement('span');
       meta.className = 'meta';
-      meta.textContent = (entry.tags || []).join(', ') || '—';
+      meta.textContent = (entry.subjects || []).join(', ') || '—';
 
-      row.append(dateEl, swatch, text, meta);
+      row.append(dateEl, amount, text, meta);
       box.appendChild(row);
     });
   }
 
   function render() {
     if (!current) return;
+    const weekEntries = lastDays(7).map(entryFor).filter(Boolean);
+    const values = lastDays(7).map(date => {
+      const entry = entryFor(date);
+      return { date: date, entry: entry, minutes: entry ? Number(entry.minutes) || 0 : 0 };
+    });
     const todayEntry = entryFor(new Date());
 
     if (todayEntry) {
-      chosenMood = todayEntry.mood || 'okay';
-      chosenTags = Array.isArray(todayEntry.tags) ? todayEntry.tags.slice() : [];
+      $('minutes').value = String(todayEntry.minutes || 0);
+      chosenLevel = todayEntry.level || 'steady';
+      chosenSubjects = Array.isArray(todayEntry.subjects) ? todayEntry.subjects.slice() : [];
       $('note').value = todayEntry.note || '';
     }
 
-    selectMood(chosenMood);
-    updateTagButtons();
+    selectLevel(chosenLevel);
+    updateSubjectButtons();
     $('todayLabel').textContent = todayEntry ? 'Saved — edit and save again' : 'Not logged yet';
-    $('note').placeholder = todayEntry ? 'Edit your line for today…' : 'One line about today…';
+    $('note').placeholder = todayEntry ? 'Edit your line for today…' : 'One line about the session…';
 
-    renderNumbers();
-    renderWeek();
-    drawChart();
+    renderNumbers(weekEntries);
+    renderWeek(weekEntries);
+    drawChart(values);
     renderHistory();
   }
 
   /* ---------- Save ---------- */
   $('saveEntry').addEventListener('click', () => {
     if (!current) return;
+    const minutes = Math.max(0, Math.min(1440, Math.floor(Number($('minutes').value) || 0)));
     current.entries = current.entries || {};
     current.entries[dateKey(new Date())] = {
-      mood: chosenMood,
-      note: $('note').value.trim(),
-      tags: chosenTags.slice()
+      minutes: minutes,
+      level: chosenLevel,
+      subjects: chosenSubjects.slice(),
+      note: $('note').value.trim()
     };
     saveUsers();
     render();
   });
 
-  $('note').addEventListener('keydown', event => {
+  $('minutes').addEventListener('keydown', event => {
     if (event.key === 'Enter') $('saveEntry').click();
   });
 
   if ('ResizeObserver' in window) {
-    new ResizeObserver(() => drawChart()).observe($('chart'));
+    new ResizeObserver(() => {
+      if (!current) return;
+      const values = lastDays(7).map(date => {
+        const entry = entryFor(date);
+        return { date: date, entry: entry, minutes: entry ? Number(entry.minutes) || 0 : 0 };
+      });
+      drawChart(values);
+    }).observe($('chart'));
   }
 
   /* ---------- Start ---------- */
