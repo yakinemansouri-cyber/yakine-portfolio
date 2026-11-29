@@ -3,96 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Yakine — Business Intelligence student, 2éme LBI. Portfolio and selected work." />
-  <title>Yakine — BI student portfolio</title>
+  <meta name="description" content="clean.check — a tiny browser-based data quality checker by Yakine, 2éme LBI." />
+  <title>clean.check — find the cracks in your data</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="wrap">
     <header class="head">
-      <a class="brand" href="#top"><span class="monogram">Y</span><span>yakine<span class="dot">.</span></span></a>
-      <nav class="nav" aria-label="Sections">
-        <a href="#work">Work</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-      </nav>
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true">✓</span><span>clean<span class="dot">.</span>check</span></a>
+      <span class="credit">Yakine · 2éme LBI</span>
     </header>
 
     <main>
       <!-- HERO -->
       <section class="hero" id="top">
-        <div class="hero-letter" aria-hidden="true">Y</div>
-        <p class="tag">2éme LBI · Business Intelligence</p>
-        <h1>Hi, I'm Yakine.<br /><span>I make data readable.</span></h1>
-        <p class="lede">Second-year Business Intelligence student. I like clean dashboards, honest charts, and projects you can explain in a minute.</p>
-        <a class="cta" href="#work">See my work <span>↓</span></a>
+        <p class="tag">Business Intelligence / Mini tool</p>
+        <h1>Paste data.<br /><span>Find the cracks.</span></h1>
+        <p class="lede">A two-minute data-quality check. It spots missing values, duplicate rows and weak columns before you build a single chart.</p>
       </section>
 
-      <!-- WHAT I DO -->
-      <section class="skills" aria-label="What I do">
-        <div class="skill">
-          <span>01</span>
-          <h3>Prepare</h3>
-          <p>Clean the rows. Fix the types. Remove the noise before anyone sees a chart.</p>
+      <!-- INPUT -->
+      <section class="tool" aria-label="CSV checker">
+        <div class="tool-head">
+          <div>
+            <h2>Check a CSV</h2>
+            <p>Comma, semicolon or tab separated. Nothing leaves your browser.</p>
+          </div>
+          <button class="ghost" id="example" type="button">Use example</button>
         </div>
-        <div class="skill">
-          <span>02</span>
-          <h3>Build</h3>
-          <p>Turn the cleaned data into one view that answers the actual question.</p>
-        </div>
-        <div class="skill">
-          <span>03</span>
-          <h3>Explain</h3>
-          <p>End with a sentence a human can use, not just a dashboard full of numbers.</p>
+
+        <textarea id="csv" spellcheck="false" placeholder="student,attendance,grade&#10;ST-01,92,14&#10;ST-02,78,&#10;ST-03,,11"></textarea>
+
+        <div class="actions">
+          <label class="upload">Load .csv<input type="file" id="file" accept=".csv,text/csv,text/plain" /></label>
+          <button class="ghost" id="clear" type="button">Clear</button>
+          <span class="status" id="status" role="status">Waiting for data</span>
         </div>
       </section>
 
-      <!-- WORK -->
-      <section class="section" id="work">
-        <div class="section-label">01 — SELECTED WORK</div>
-        <a class="project" href="#contact">
-          <span class="project-no">01</span>
-          <h2>Customer sales overview</h2>
-          <p>A tidy sales dashboard with revenue trends, product mix and a simple filter.</p>
-          <em>↗</em>
-        </a>
-        <a class="project" href="#contact">
-          <span class="project-no">02</span>
-          <h2>Student survey analysis</h2>
-          <p>Cleaned 400 responses and turned them into three findings worth presenting.</p>
-          <em>↗</em>
-        </a>
-        <a class="project" href="#contact">
-          <span class="project-no">03</span>
-          <h2>This portfolio</h2>
-          <p>Built from scratch with HTML, CSS and JavaScript. No framework, no template.</p>
-          <em>↗</em>
-        </a>
-      </section>
-
-      <!-- ABOUT -->
-      <section class="section" id="about">
-        <div class="section-label">02 — ABOUT</div>
-        <p class="about-copy">I'm Yakine, a 2éme LBI student who likes the part of BI before the charts: asking what the data is actually for. My projects are small on purpose, finished, and easy to walk through.</p>
-        <div class="tags">
-          <span>Excel</span><span>SQL basics</span><span>Power BI</span>
-          <span>HTML</span><span>CSS</span><span>JavaScript</span>
+      <!-- SCORE -->
+      <section class="result" id="result" hidden>
+        <div class="score-wrap">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="52" />
+            <circle class="ring-fill" id="ring" cx="60" cy="60" r="52" />
+          </svg>
+          <div class="score"><strong id="score">0</strong><span>/ 100</span></div>
+        </div>
+        <div class="verdict">
+          <span class="label">VERDICT</span>
+          <h3 id="verdictTitle">—</h3>
+          <p id="verdictText"></p>
         </div>
       </section>
 
-      <!-- CONTACT -->
-      <section class="section contact" id="contact">
-        <div class="section-label">03 — CONTACT</div>
-        <h2>Let's talk data.</h2>
-        <a class="email" href="mailto:yakine.mansouri@polytechnicien.tn">yakine.mansouri@polytechnicien.tn</a>
-        <button class="copy" id="copyEmail" type="button">Copy email</button>
+      <!-- NUMBERS -->
+      <section class="metrics" id="metrics" hidden aria-label="Data summary">
+        <div><strong id="rows">0</strong><span>data rows</span></div>
+        <div><strong id="cols">0</strong><span>columns</span></div>
+        <div><strong id="missing">0</strong><span>empty cells</span></div>
+        <div><strong id="dupes">0</strong><span>duplicate rows</span></div>
+      </section>
+
+      <!-- COLUMN HEALTH -->
+      <section class="columns" id="columnsSection" hidden>
+        <div class="section-label">COLUMN HEALTH</div>
+        <div id="columns"></div>
+      </section>
+
+      <!-- FIX LIST -->
+      <section class="issues" id="issuesSection" hidden>
+        <div class="section-label">WHAT TO FIX FIRST</div>
+        <ol id="issues"></ol>
       </section>
     </main>
 
     <footer class="foot">
-      <a class="brand" href="#top"><span class="monogram">Y</span><span>yakine<span class="dot">.</span></span></a>
-      <span>2éme LBI · 2026</span>
-      <a href="#top">Back to top ↑</a>
+      <span>clean.check · Yakine · 2éme LBI</span>
+      <span>HTML · CSS · JavaScript</span>
+      <span>Nothing leaves your browser</span>
     </footer>
   </div>
 
