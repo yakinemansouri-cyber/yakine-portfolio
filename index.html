@@ -3,37 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="ink. — a private writing log for authors, with a chart and streaks. By Yakine, 2éme LBI." />
-  <title>ink. — a writing log for authors</title>
+  <meta name="description" content="moodline. — a private daily mood log with a chart, streaks and patterns. By Yakine, 2éme LBI." />
+  <title>moodline. — check in, see the pattern</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="wrap">
     <header class="head">
-      <a class="brand" href="#top"><span class="mark" aria-hidden="true">i</span><span>ink<span class="dot">.</span></span></a>
+      <a class="brand" href="#top">
+        <svg class="brand-mark" viewBox="0 0 48 32" aria-hidden="true">
+          <path d="M3 22 L13 10 L22 18 L32 6 L45 16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>mood<span class="dot">line.</span></span>
+      </a>
       <span class="credit">Yakine · 2éme LBI</span>
     </header>
 
     <main id="top">
-      <!-- LOGIN / REGISTER -->
+      <!-- LOGIN -->
       <section class="auth" id="auth">
-        <p class="tag">A writing log for authors</p>
-        <h1>Write today.<br /><span>The chart will remember.</span></h1>
-        <p class="lede">A private place to count words, keep a streak and watch the line grow. No email, no server.</p>
+        <p class="tag">A private mood log</p>
+        <h1>Check in.<br /><span>See the pattern.</span></h1>
+        <p class="lede">One mood, one line, a few tags. Over time, the small marks turn into a picture you can read.</p>
 
         <form class="auth-card" id="authForm">
-          <label>
-            <span>Name</span>
-            <input id="username" type="text" autocomplete="username" placeholder="Your pen name" />
-          </label>
-          <label>
-            <span>4-digit PIN</span>
-            <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••" />
-          </label>
-          <label id="goalField" hidden>
-            <span>Daily word goal</span>
-            <input id="goal" type="number" min="50" step="50" value="500" />
-          </label>
+          <label><span>Name</span><input id="username" type="text" autocomplete="username" placeholder="Your name" /></label>
+          <label><span>4-digit PIN</span><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••" /></label>
           <button type="submit" id="authSubmit">Enter</button>
           <p class="auth-note" id="authNote" role="status">Already have a log? Enter your name and PIN.</p>
         </form>
@@ -42,51 +37,56 @@
         <p class="privacy">Saved in this browser only. This is a simple local login, not a secure account.</p>
       </section>
 
-      <!-- DASHBOARD -->
+      <!-- APP -->
       <section class="app" id="app" hidden>
         <div class="app-head">
           <div>
-            <p class="tag">Your writing log</p>
-            <h1>Keep the line moving.</h1>
+            <p class="tag">Your daily log</p>
+            <h1>How are you, really?</h1>
           </div>
-          <div class="who">
-            <span id="hello">Hello</span>
-            <button class="ghost" id="logout" type="button">Log out</button>
-          </div>
+          <div class="who"><span id="hello">Hello</span><button class="ghost" id="logout" type="button">Log out</button></div>
         </div>
 
-        <section class="numbers" aria-label="Writing summary">
+        <!-- TODAY'S CHECK-IN -->
+        <section class="card entry-card">
+          <div class="card-head"><h2>Today</h2><span class="legend" id="todayLabel"></span></div>
+
+          <div class="moods" id="moods" role="group" aria-label="Choose your mood"></div>
+
+          <div class="entry-row">
+            <input id="note" type="text" maxlength="140" placeholder="One line about today…" />
+            <button id="saveEntry" type="button">Save check-in</button>
+          </div>
+
+          <div class="tag-row">
+            <span class="mini-label">What was in it?</span>
+            <div class="tags" id="tags" role="group" aria-label="Add tags"></div>
+          </div>
+        </section>
+
+        <!-- NUMBERS -->
+        <section class="numbers" aria-label="Mood summary">
           <div><strong id="streak">0</strong><span>day streak</span></div>
-          <div><strong id="total">0</strong><span>words written</span></div>
-          <div><strong id="best">0</strong><span>best streak</span></div>
+          <div><strong id="average">—</strong><span>average mood</span></div>
+          <div><strong id="entries">0</strong><span>check-ins</span></div>
         </section>
 
-        <section class="card log-card">
-          <div class="card-head">
-            <h2>Today</h2>
-            <label class="goal-edit">Goal <input id="goalEdit" type="number" min="50" step="50" value="500" /></label>
-          </div>
-          <div class="log-row">
-            <input id="words" type="number" min="0" placeholder="Words written today" />
-            <button id="logWords" type="button">Log words</button>
-          </div>
-          <p class="today-note" id="todayNote">Nothing logged yet today.</p>
+        <!-- WEEK STRIP -->
+        <section class="card">
+          <div class="card-head"><h2>Last seven days</h2><span class="legend" id="patternNote"></span></div>
+          <div class="week" id="week"></div>
         </section>
 
-        <section class="card chart-card">
-          <div class="card-head">
-            <h2>Last seven days</h2>
-            <span class="legend">dashed line = goal</span>
-          </div>
-          <div class="chart-box"><canvas id="chart" aria-label="Words written over the last seven days"></canvas></div>
+        <!-- CHART -->
+        <section class="card">
+          <div class="card-head"><h2>Mood line</h2><span class="legend">1 heavy → 5 radiant</span></div>
+          <div class="chart-box"><canvas id="chart" aria-label="Mood score over the last seven days"></canvas></div>
         </section>
 
-        <section class="card calendar-card">
-          <div class="card-head">
-            <h2>Last fourteen days</h2>
-            <span class="legend" id="calendarNote"></span>
-          </div>
-          <div class="days" id="days"></div>
+        <!-- HISTORY -->
+        <section class="card">
+          <div class="card-head"><h2>Recent check-ins</h2><span class="legend">newest first</span></div>
+          <div class="history" id="history"></div>
         </section>
 
         <p class="privacy">Everything stays in this browser. Clear your browser data and the log is gone.</p>

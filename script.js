@@ -1,11 +1,21 @@
-/* ink. — a private writing log with a chart and streaks. Local browser storage only. */
+/* moodline. — a private daily mood log with a chart, streaks and patterns. */
 
 (function () {
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const USERS_KEY = 'ink_users';
-  const SESSION_KEY = 'ink_session';
+  const USERS_KEY = 'moodline_users';
+  const SESSION_KEY = 'moodline_session';
+
+  const MOODS = [
+    { key: 'heavy', label: 'Heavy', score: 1, color: '#4b4e6d' },
+    { key: 'low', label: 'Low', score: 2, color: '#6c7a89' },
+    { key: 'okay', label: 'Okay', score: 3, color: '#8ab6d6' },
+    { key: 'good', label: 'Good', score: 4, color: '#f4a261' },
+    { key: 'radiant', label: 'Radiant', score: 5, color: '#ffc857' }
+  ];
+  const TAGS = ['Work', 'Study', 'People', 'Rest', 'Health', 'Alone'];
+  const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   const auth = $('auth');
   const app = $('app');
@@ -13,8 +23,10 @@
   let session = load(SESSION_KEY, null);
   let current = null;
   let mode = 'login';
+  let chosenMood = 'okay';
+  let chosenTags = [];
 
-  /* ---------- Small helpers ---------- */
+  /* ---------- Helpers ---------- */
   function load(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -25,18 +37,14 @@
   }
 
   function saveUsers() {
-    try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch (error) { /* storage full or blocked */ }
+    try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch (error) { /* blocked */ }
   }
 
   function saveSession() {
     try {
       if (session) localStorage.setItem(SESSION_KEY, session);
       else localStorage.removeItem(SESSION_KEY);
-    } catch (error) { /* storage blocked */ }
-  }
-
-  function clamp(value, min, max) {
-    return Math.max(min, Math.min(max, value));
+    } catch (error) { /* blocked */ }
   }
 
   function pad(number) {
@@ -61,26 +69,87 @@
   function lastDays(count) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const days = [];
-    for (let i = count - 1; i >= 0; i--) days.push(addDays(today, -i));
-    return days;
+    const result = [];
+    for (let i = count - 1; i >= 0; i--) result.push(addDays(today, -i));
+    return result;
   }
 
-  function wordsOn(date) {
-    if (!current || !current.entries) return 0;
-    return current.entries[dateKey(date)] || 0;
+  function moodByKey(key) {
+    return MOODS.find(mood => mood.key === key);
   }
 
-  /* ---------- Login / register ---------- */
+  function entryFor(date) {
+    if (!current || !current.entries) return null;
+    return current.entries[dateKey(date)] || null;
+  }
+
+  function mostCommon(values) {
+    if (!values.length) return null;
+    const counts = {};
+    values.forEach(value => { counts[value] = (counts[value] || 0) + 1; });
+    return Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+  }
+
+  /* ---------- Pickers ---------- */
+  function buildPickers() {
+    const moodBox = $('moods');
+    MOODS.forEach(mood => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'mood';
+      button.dataset.mood = mood.key;
+      button.style.setProperty('--mood-colour', mood.color);
+      button.style.setProperty('--mood-soft', mood.color + '22');
+
+      const dot = document.createElement('i');
+      const label = document.createElement('span');
+      label.textContent = mood.label;
+      button.append(dot, label);
+      button.addEventListener('click', () => selectMood(mood.key));
+      moodBox.appendChild(button);
+    });
+
+    const tagBox = $('tags');
+    TAGS.forEach(name => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tag';
+      button.dataset.tag = name;
+      button.textContent = name;
+      button.addEventListener('click', () => toggleTag(name));
+      tagBox.appendChild(button);
+    });
+  }
+
+  function selectMood(key) {
+    chosenMood = key;
+    document.querySelectorAll('.moods .mood').forEach(button =>
+      button.classList.toggle('selected', button.dataset.mood === key)
+    );
+  }
+
+  function updateTagButtons() {
+    $('tags').querySelectorAll('button').forEach(button =>
+      button.classList.toggle('selected', chosenTags.indexOf(button.dataset.tag) !== -1)
+    );
+  }
+
+  function toggleTag(name) {
+    const index = chosenTags.indexOf(name);
+    if (index === -1) chosenTags.push(name);
+    else chosenTags.splice(index, 1);
+    updateTagButtons();
+  }
+
+  /* ---------- Login ---------- */
   function setMode(next) {
     mode = next;
-    $('goalField').hidden = mode !== 'register';
     $('authSubmit').textContent = mode === 'login' ? 'Enter' : 'Create log';
     $('toggleMode').textContent = mode === 'login' ? 'New here? Create a log' : 'Already have a log? Enter';
     const note = $('authNote');
     note.textContent = mode === 'login'
       ? 'Already have a log? Enter your name and PIN.'
-      : 'Choose a name, a 4-digit PIN and a daily goal.';
+      : 'Choose a name and a 4-digit PIN to start.';
     note.classList.remove('error');
   }
 
@@ -99,19 +168,13 @@
     }
 
     const key = name.toLowerCase();
-
     if (mode === 'register') {
       if (users[key]) {
         note.textContent = 'That name already has a log. Enter instead.';
         note.classList.add('error');
         return;
       }
-      users[key] = {
-        name: name,
-        pin: pin,
-        goal: clamp(Math.floor(Number($('goal').value) || 500), 50, 10000),
-        entries: {}
-      };
+      users[key] = { name: name, pin: pin, entries: {} };
     } else {
       if (!users[key] || users[key].pin !== pin) {
         note.textContent = 'Wrong name or PIN.';
@@ -134,10 +197,11 @@
     app.hidden = true;
     auth.hidden = false;
     $('pin').value = '';
+    $('note').value = '';
+    chosenTags = [];
+    updateTagButtons();
     setMode('login');
-    const note = $('authNote');
-    note.textContent = 'Logged out. Enter your name and PIN.';
-    note.classList.remove('error');
+    $('authNote').textContent = 'Logged out. Enter your name and PIN.';
     $('username').focus();
   });
 
@@ -156,55 +220,70 @@
     render();
   }
 
-  /* ---------- Streaks ---------- */
+  /* ---------- Summary ---------- */
   function currentStreak() {
     let day = new Date();
     day.setHours(0, 0, 0, 0);
-    if (wordsOn(day) <= 0) day = addDays(day, -1);
+    if (!entryFor(day)) day = addDays(day, -1);
 
     let count = 0;
-    while (wordsOn(day) > 0) {
+    while (entryFor(day)) {
       count++;
       day = addDays(day, -1);
     }
     return count;
   }
 
-  function bestStreak() {
-    const keys = Object.keys(current.entries || {}).filter(key => current.entries[key] > 0).sort();
-    let best = 0;
-    let run = 0;
-    let previous = null;
+  function renderNumbers() {
+    const week = lastDays(7).map(entryFor).filter(Boolean);
+    const totalScore = week.reduce((sum, entry) => {
+      const mood = moodByKey(entry.mood);
+      return sum + (mood ? mood.score : 0);
+    }, 0);
 
-    keys.forEach(key => {
-      const date = parseKey(key);
-      if (previous && Math.round((date - previous) / 86400000) === 1) run++;
-      else run = 1;
-      best = Math.max(best, run);
-      previous = date;
-    });
-
-    return best;
+    $('streak').textContent = String(currentStreak());
+    $('average').textContent = week.length ? (totalScore / week.length).toFixed(1) : '—';
+    $('entries').textContent = String(Object.keys(current.entries || {}).length);
   }
 
-  /* ---------- Render ---------- */
-  function renderDays() {
-    const box = $('days');
+  function renderWeek() {
+    const box = $('week');
     box.replaceChildren();
-    let goalDays = 0;
+    const entries = [];
 
-    lastDays(14).forEach(date => {
-      const value = wordsOn(date);
-      if (value >= current.goal) goalDays++;
+    lastDays(7).forEach(date => {
+      const entry = entryFor(date);
+      const mood = entry ? moodByKey(entry.mood) : null;
+      if (entry) entries.push(entry);
 
-      const dot = document.createElement('span');
-      dot.className = 'day' + (value >= current.goal ? ' full' : value > 0 ? ' some' : '');
-      dot.textContent = String(date.getDate());
-      dot.title = dateKey(date) + ': ' + value + ' words';
-      box.appendChild(dot);
+      const orb = document.createElement('div');
+      orb.className = 'orb' + (entry ? '' : ' empty');
+      orb.style.setProperty('--mood-colour', mood ? mood.color : '');
+      orb.style.setProperty('--mood-soft', mood ? mood.color + '22' : '');
+
+      const ball = document.createElement('div');
+      ball.className = 'ball';
+      const inner = document.createElement('i');
+      ball.appendChild(inner);
+
+      const label = document.createElement('span');
+      label.className = 'day';
+      label.textContent = DAYS[date.getDay()];
+
+      orb.append(ball, label);
+      box.appendChild(orb);
     });
 
-    $('calendarNote').textContent = goalDays + ' goal ' + (goalDays === 1 ? 'day' : 'days');
+    if (!entries.length) {
+      $('patternNote').textContent = 'No check-ins yet';
+      return;
+    }
+
+    const mood = moodByKey(mostCommon(entries.map(entry => entry.mood)));
+    const tagValues = entries.reduce((all, entry) => all.concat(Array.isArray(entry.tags) ? entry.tags : []), []);
+    const tag = mostCommon(tagValues);
+    $('patternNote').textContent = 'Mostly ' + (mood ? mood.label.toLowerCase() : 'mixed') +
+      (tag ? ' · ' + tag.toLowerCase() + ' often' : '');
   }
 
   function roundedRect(ctx, x, y, width, height, radius) {
@@ -233,115 +312,152 @@
 
     const width = rect.width;
     const height = rect.height;
-    const pad = { left: 40, right: 12, top: 16, bottom: 28 };
+    const pad = { left: 34, right: 14, top: 16, bottom: 28 };
     const plotW = width - pad.left - pad.right;
     const plotH = height - pad.top - pad.bottom;
-    const days = lastDays(7);
-    const values = days.map(wordsOn);
-    const goal = current.goal;
-    const max = Math.max(goal * 1.3, Math.max.apply(null, values), 1);
-    const y = value => pad.top + plotH - (value / max) * plotH;
+    const y = score => pad.top + plotH - ((score - 1) / 4) * plotH;
+    const slot = plotW / 6;
 
     const styles = getComputedStyle(document.documentElement);
     const muted = styles.getPropertyValue('--muted').trim() || '#706b63';
     const accent = styles.getPropertyValue('--accent').trim() || '#e0533a';
-    const line = styles.getPropertyValue('--line').trim() || 'rgba(20,20,20,.13)';
+    const line = styles.getPropertyValue('--line').trim() || 'rgba(22,22,22,.13)';
     const mono = styles.getPropertyValue('--mono').trim() || 'monospace';
 
     ctx.font = '10px ' + mono;
     ctx.fillStyle = muted;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    [0, max / 2, max].forEach(value => {
-      const lineY = y(value);
+    for (let score = 1; score <= 5; score++) {
+      const lineY = y(score);
       ctx.beginPath();
       ctx.moveTo(pad.left, lineY);
       ctx.lineTo(width - pad.right, lineY);
       ctx.strokeStyle = line;
       ctx.lineWidth = 1;
       ctx.stroke();
-      ctx.fillText(Math.round(value).toLocaleString(), pad.left - 8, lineY);
+      ctx.fillText(String(score), pad.left - 8, lineY);
+    }
+
+    const days = lastDays(7);
+    const points = days.map((date, index) => {
+      const entry = entryFor(date);
+      const mood = entry && moodByKey(entry.mood);
+      if (!mood) return null;
+      return { x: pad.left + slot * index, y: y(mood.score), mood: mood };
     });
 
-    ctx.save();
-    ctx.setLineDash([4, 5]);
-    ctx.strokeStyle = accent;
-    ctx.globalAlpha = .55;
     ctx.beginPath();
-    ctx.moveTo(pad.left, y(goal));
-    ctx.lineTo(width - pad.right, y(goal));
+    let drawing = false;
+    points.forEach(point => {
+      if (!point) { drawing = false; return; }
+      if (!drawing) { ctx.moveTo(point.x, point.y); drawing = true; }
+      else ctx.lineTo(point.x, point.y);
+    });
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
     ctx.stroke();
-    ctx.restore();
 
-    ctx.fillStyle = accent;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText('goal ' + goal.toLocaleString(), pad.left + 5, y(goal) - 4);
-
-    const slot = plotW / days.length;
-    const barWidth = Math.min(46, slot * .5);
-    const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-    days.forEach((date, index) => {
-      const value = values[index];
-      const centre = pad.left + slot * index + slot / 2;
-      const top = y(value);
-
-      ctx.fillStyle = value >= goal ? accent : 'rgba(224,83,58,.32)';
-      roundedRect(ctx, centre - barWidth / 2, top, barWidth, pad.top + plotH - top, 8);
+    points.forEach(point => {
+      if (!point) return;
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = point.mood.color;
       ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
 
-      ctx.fillStyle = muted;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillText(names[date.getDay()], centre, height - pad.bottom + 8);
+    ctx.fillStyle = muted;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    days.forEach((date, index) => {
+      ctx.fillText(DAYS[date.getDay()], pad.left + slot * index, height - pad.bottom + 8);
+    });
+  }
+
+  function renderHistory() {
+    const box = $('history');
+    box.replaceChildren();
+    const keys = Object.keys(current.entries || {}).sort().reverse().slice(0, 7);
+
+    if (!keys.length) {
+      const empty = document.createElement('p');
+      empty.className = 'history-empty';
+      empty.textContent = 'Nothing logged yet. Your first check-in will appear here.';
+      box.appendChild(empty);
+      return;
+    }
+
+    keys.forEach(key => {
+      const entry = current.entries[key];
+      const mood = moodByKey(entry.mood) || MOODS[2];
+      const date = parseKey(key);
+
+      const row = document.createElement('div');
+      row.className = 'line-item';
+      row.style.setProperty('--mood-colour', mood.color);
+
+      const dateEl = document.createElement('span');
+      dateEl.className = 'date';
+      dateEl.textContent = DAYS[date.getDay()] + ' ' + date.getDate();
+
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch';
+
+      const text = document.createElement('span');
+      text.className = 'text';
+      text.textContent = entry.note || 'No note';
+      text.title = entry.note || '';
+
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = (entry.tags || []).join(', ') || '—';
+
+      row.append(dateEl, swatch, text, meta);
+      box.appendChild(row);
     });
   }
 
   function render() {
     if (!current) return;
-    const entries = current.entries || {};
-    const total = Object.keys(entries).reduce((sum, key) => sum + (Number(entries[key]) || 0), 0);
-    const todayValue = entries[dateKey(new Date())] || 0;
+    const todayEntry = entryFor(new Date());
 
-    $('streak').textContent = String(currentStreak());
-    $('total').textContent = total.toLocaleString();
-    $('best').textContent = String(bestStreak());
-    $('goalEdit').value = String(current.goal);
-
-    $('todayNote').textContent = todayValue >= current.goal
-      ? 'Goal reached. Nice work.'
-      : todayValue > 0
-        ? (current.goal - todayValue).toLocaleString() + ' words to go.'
-        : 'Nothing logged yet today.';
-
-    if (!$('words').value) {
-      $('words').placeholder = todayValue > 0 ? 'Update today’s count' : 'Words written today';
+    if (todayEntry) {
+      chosenMood = todayEntry.mood || 'okay';
+      chosenTags = Array.isArray(todayEntry.tags) ? todayEntry.tags.slice() : [];
+      $('note').value = todayEntry.note || '';
     }
 
-    renderDays();
+    selectMood(chosenMood);
+    updateTagButtons();
+    $('todayLabel').textContent = todayEntry ? 'Saved — edit and save again' : 'Not logged yet';
+    $('note').placeholder = todayEntry ? 'Edit your line for today…' : 'One line about today…';
+
+    renderNumbers();
+    renderWeek();
     drawChart();
+    renderHistory();
   }
 
-  /* ---------- Actions ---------- */
-  $('logWords').addEventListener('click', () => {
+  /* ---------- Save ---------- */
+  $('saveEntry').addEventListener('click', () => {
     if (!current) return;
-    const value = Math.max(0, Math.floor(Number($('words').value) || 0));
-    current.entries[dateKey(new Date())] = value;
+    current.entries = current.entries || {};
+    current.entries[dateKey(new Date())] = {
+      mood: chosenMood,
+      note: $('note').value.trim(),
+      tags: chosenTags.slice()
+    };
     saveUsers();
-    $('words').value = '';
     render();
   });
 
-  $('words').addEventListener('keydown', event => {
-    if (event.key === 'Enter') $('logWords').click();
-  });
-
-  $('goalEdit').addEventListener('change', () => {
-    if (!current) return;
-    current.goal = clamp(Math.floor(Number($('goalEdit').value) || 500), 50, 10000);
-    saveUsers();
-    render();
+  $('note').addEventListener('keydown', event => {
+    if (event.key === 'Enter') $('saveEntry').click();
   });
 
   if ('ResizeObserver' in window) {
@@ -349,6 +465,7 @@
   }
 
   /* ---------- Start ---------- */
+  buildPickers();
   setMode('login');
   if (session && users[session]) showApp();
 })();
