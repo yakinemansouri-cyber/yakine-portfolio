@@ -133,6 +133,28 @@
     'badge.subjects.name': { en: '5 subjects', fr: '5 matières', ar: '5 مواد' },
     'badge.subjects.desc': { en: 'Try five different subjects', fr: 'Essayez cinq matières différentes', ar: 'جرّب خمس مواد مختلفة' },
 
+    'task.title': { en: 'Study plan', fr: 'Plan d’étude', ar: 'خطة الدراسة' },
+    'task.add': { en: 'Add task', fr: 'Ajouter', ar: 'إضافة مهمة' },
+    'task.titlePh': { en: 'What do you need to cover?', fr: 'Que faut-il réviser ?', ar: 'ماذا تحتاج لتغطيته؟' },
+    'task.subjectAria': { en: 'Subject for task', fr: 'Matière de la tâche', ar: 'مادة المهمة' },
+    'task.any': { en: 'Any subject', fr: 'Toutes les matières', ar: 'أي مادة' },
+    'task.empty': { en: 'No tasks yet. Add one topic to work through.', fr: 'Aucune tâche. Ajoutez un point à réviser.', ar: 'لا توجد مهام بعد. أضف موضوعاً للمراجعة.' },
+    'task.count': { en: '{done} of {total} done', fr: '{done} sur {total} terminées', ar: '{done} من {total} منجزة' },
+    'task.toggleAria': { en: 'Mark task done', fr: 'Marquer la tâche terminée', ar: 'تحديد المهمة كمنجزة' },
+    'task.deleteAria': { en: 'Delete task', fr: 'Supprimer la tâche', ar: 'حذف المهمة' },
+
+    'deadline.title': { en: 'Upcoming deadlines', fr: 'Échéances à venir', ar: 'المواعيد القادمة' },
+    'deadline.add': { en: 'Add date', fr: 'Ajouter une date', ar: 'إضافة تاريخ' },
+    'deadline.titlePh': { en: 'Exam or assignment', fr: 'Examen ou devoir', ar: 'امتحان أو واجب' },
+    'deadline.dateAria': { en: 'Deadline date', fr: 'Date de l’échéance', ar: 'تاريخ الموعد' },
+    'deadline.empty': { en: 'No deadlines yet. Add an exam or assignment date.', fr: 'Aucune échéance. Ajoutez la date d’un examen ou devoir.', ar: 'لا توجد مواعيد بعد. أضف تاريخ امتحان أو واجب.' },
+    'deadline.count': { en: '{count} upcoming', fr: '{count} à venir', ar: '{count} قادمة' },
+    'deadline.today': { en: 'Today', fr: 'Aujourd’hui', ar: 'اليوم' },
+    'deadline.tomorrow': { en: 'Tomorrow', fr: 'Demain', ar: 'غداً' },
+    'deadline.days': { en: '{days} days', fr: '{days} jours', ar: '{days} يوماً' },
+    'deadline.overdue': { en: 'Overdue by {days}d', fr: 'En retard de {days} j', ar: 'متأخر {days} يوماً' },
+    'deadline.deleteAria': { en: 'Delete deadline', fr: 'Supprimer l’échéance', ar: 'حذف الموعد' },
+
     'hist.title': { en: 'Recent sessions', fr: 'Séances récentes', ar: 'الجلسات الأخيرة' },
     'hist.filter': { en: 'Subject', fr: 'Matière', ar: 'المادة' },
     'hist.all': { en: 'All', fr: 'Toutes', ar: 'الكل' },
@@ -265,6 +287,27 @@
     return current.entries[dateKey(date)] || null;
   }
 
+  function normaliseUser(user) {
+    let changed = false;
+    if (!user.entries || typeof user.entries !== 'object' || Array.isArray(user.entries)) {
+      user.entries = {};
+      changed = true;
+    }
+    if (typeof user.goalHours !== 'number') {
+      user.goalHours = 10;
+      changed = true;
+    }
+    if (!Array.isArray(user.tasks)) {
+      user.tasks = [];
+      changed = true;
+    }
+    if (!Array.isArray(user.deadlines)) {
+      user.deadlines = [];
+      changed = true;
+    }
+    return changed;
+  }
+
   function mostCommon(values) {
     if (!values.length) return null;
     const counts = {};
@@ -305,6 +348,28 @@
     return pad(date.getHours()) + ':' + pad(date.getMinutes());
   }
 
+  function makeId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    return String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function daysUntil(key) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
+    const parts = key.split('-').map(Number);
+    const now = new Date();
+    const targetUTC = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+    const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((targetUTC - todayUTC) / 86400000);
+  }
+
+  function deadlineLabel(days) {
+    if (days === null) return '';
+    if (days === 0) return t('deadline.today');
+    if (days === 1) return t('deadline.tomorrow');
+    if (days < 0) return t('deadline.overdue', { days: Math.abs(days) });
+    return t('deadline.days', { days: days });
+  }
+
   /* ---------- Language ---------- */
   function applyTranslations() {
     document.documentElement.lang = lang;
@@ -333,6 +398,7 @@
     applyTranslations();
     buildPickers();
     buildHistoryFilter();
+    buildTaskSubjectOptions();
     selectLevel(chosenLevel);
     updateSubjectButtons();
     setMode(mode);
@@ -419,6 +485,23 @@
     select.value = previous;
   }
 
+  function buildTaskSubjectOptions() {
+    const select = $('taskSubject');
+    const previous = select.value;
+    select.replaceChildren();
+    const any = document.createElement('option');
+    any.value = '';
+    any.textContent = t('task.any');
+    select.appendChild(any);
+    SUBJECTS.forEach(name => {
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = subjectLabel(name);
+      select.appendChild(option);
+    });
+    select.value = previous;
+  }
+
   /* ---------- Login ---------- */
   function setMode(next) {
     mode = next;
@@ -475,7 +558,7 @@
         note.classList.add('error');
         return;
       }
-      users[email] = { email: email, password: password, goalHours: 10, entries: {} };
+      users[email] = { email: email, password: password, goalHours: 10, entries: {}, tasks: [], deadlines: [] };
     } else {
       if (!users[email] || users[email].password !== password) {
         note.textContent = t('auth.errWrong');
@@ -508,6 +591,9 @@
     $('minutes').value = '';
     $('note').value = '';
     $('historyFilter').value = '';
+    $('taskTitle').value = '';
+    $('deadlineTitle').value = '';
+    $('deadlineDate').value = '';
     chosenSubjects = [];
     updateSubjectButtons();
     setMode('login');
@@ -526,10 +612,7 @@
     }
     auth.hidden = true;
     app.hidden = false;
-    if (typeof current.goalHours !== 'number') {
-      current.goalHours = 10;
-      saveUsers();
-    }
+    if (normaliseUser(current)) saveUsers();
     $('hello').textContent = t('hello') + ', ' + (current.email.split('@')[0] || t('hello.friend'));
     render();
   }
@@ -855,6 +938,109 @@
     });
   }
 
+  function renderTasks() {
+    if (!current) return;
+    const box = $('taskList');
+    box.replaceChildren();
+    const tasks = Array.isArray(current.tasks) ? current.tasks : [];
+    const done = tasks.filter(task => task && task.done).length;
+    $('taskCount').textContent = t('task.count', { done: done, total: tasks.length });
+
+    if (!tasks.length) {
+      const empty = document.createElement('p');
+      empty.className = 'task-empty';
+      empty.textContent = t('task.empty');
+      box.appendChild(empty);
+      return;
+    }
+
+    tasks.forEach(task => {
+      if (!task) return;
+      const row = document.createElement('div');
+      row.className = 'task-item' + (task.done ? ' done' : '');
+
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.className = 'task-check';
+      check.dataset.id = task.id;
+      check.checked = Boolean(task.done);
+      check.setAttribute('aria-label', t('task.toggleAria') + ': ' + task.title);
+
+      const title = document.createElement('span');
+      title.className = 'task-title';
+      title.textContent = task.title || '';
+      title.title = task.title || '';
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'icon-button';
+      remove.dataset.removeTask = task.id;
+      remove.setAttribute('aria-label', t('task.deleteAria') + ': ' + (task.title || ''));
+      remove.textContent = '×';
+
+      row.append(check, title);
+      if (task.subject) {
+        const subject = document.createElement('span');
+        subject.className = 'task-subject';
+        subject.textContent = subjectLabel(task.subject);
+        row.appendChild(subject);
+      }
+      row.appendChild(remove);
+      box.appendChild(row);
+    });
+  }
+
+  function renderDeadlines() {
+    if (!current) return;
+    const box = $('deadlineList');
+    box.replaceChildren();
+    $('deadlineDate').min = dateKey(new Date());
+
+    const deadlines = (Array.isArray(current.deadlines) ? current.deadlines : [])
+      .filter(item => item && /^\d{4}-\d{2}-\d{2}$/.test(item.date))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const upcoming = deadlines.filter(item => daysUntil(item.date) >= 0).length;
+    $('deadlineCount').textContent = t('deadline.count', { count: upcoming });
+
+    if (!deadlines.length) {
+      const empty = document.createElement('p');
+      empty.className = 'deadline-empty';
+      empty.textContent = t('deadline.empty');
+      box.appendChild(empty);
+      return;
+    }
+
+    deadlines.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'deadline-item';
+
+      const date = parseKey(item.date);
+      const dateEl = document.createElement('span');
+      dateEl.className = 'deadline-date';
+      dateEl.textContent = date.getDate() + ' ' + MONTHS[date.getMonth()];
+
+      const title = document.createElement('span');
+      title.className = 'deadline-title';
+      title.textContent = item.title || '';
+      title.title = item.title || '';
+
+      const badge = document.createElement('span');
+      const days = daysUntil(item.date);
+      badge.className = 'deadline-days' + (days < 0 ? ' late' : days <= 3 ? ' soon' : '');
+      badge.textContent = deadlineLabel(days);
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'icon-button';
+      remove.dataset.removeDeadline = item.id;
+      remove.setAttribute('aria-label', t('deadline.deleteAria') + ': ' + (item.title || ''));
+      remove.textContent = '×';
+
+      row.append(dateEl, title, badge, remove);
+      box.appendChild(row);
+    });
+  }
+
   function render() {
     if (!current) return;
     const weekEntries = lastDays(7).map(entryFor).filter(Boolean);
@@ -878,6 +1064,8 @@
       : t('today.notLogged');
     $('note').placeholder = t(todayEntry ? 'today.noteEditPh' : 'today.notePh');
 
+    renderTasks();
+    renderDeadlines();
     renderNumbers(weekEntries);
     renderWeek(weekEntries);
     drawChart(values);
@@ -908,6 +1096,73 @@
   });
 
   $('historyFilter').addEventListener('change', renderHistory);
+
+  /* ---------- Study plan ---------- */
+  $('taskForm').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!current) return;
+    const title = $('taskTitle').value.trim();
+    if (!title) return;
+    current.tasks = Array.isArray(current.tasks) ? current.tasks : [];
+    current.tasks.unshift({
+      id: makeId(),
+      title: title,
+      subject: $('taskSubject').value,
+      done: false,
+      createdAt: new Date().toISOString()
+    });
+    $('taskTitle').value = '';
+    saveUsers();
+    renderTasks();
+    $('taskTitle').focus();
+  });
+
+  $('taskList').addEventListener('change', event => {
+    const box = event.target.closest('.task-check');
+    if (!box || !current) return;
+    const task = (current.tasks || []).find(item => item && item.id === box.dataset.id);
+    if (!task) return;
+    task.done = box.checked;
+    saveUsers();
+    renderTasks();
+  });
+
+  $('taskList').addEventListener('click', event => {
+    const button = event.target.closest('button[data-remove-task]');
+    if (!button || !current) return;
+    current.tasks = (current.tasks || []).filter(task => task && task.id !== button.dataset.removeTask);
+    saveUsers();
+    renderTasks();
+  });
+
+  /* ---------- Deadlines ---------- */
+  $('deadlineForm').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!current) return;
+    const title = $('deadlineTitle').value.trim();
+    const date = $('deadlineDate').value;
+    if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    current.deadlines = Array.isArray(current.deadlines) ? current.deadlines : [];
+    current.deadlines.push({
+      id: makeId(),
+      title: title,
+      date: date,
+      createdAt: new Date().toISOString()
+    });
+    $('deadlineTitle').value = '';
+    $('deadlineDate').value = '';
+    saveUsers();
+    renderDeadlines();
+    $('deadlineTitle').focus();
+  });
+
+  $('deadlineList').addEventListener('click', event => {
+    const button = event.target.closest('button[data-remove-deadline]');
+    if (!button || !current) return;
+    current.deadlines = (current.deadlines || []).filter(item => item && item.id !== button.dataset.removeDeadline);
+    saveUsers();
+    renderDeadlines();
+  });
 
   if ('ResizeObserver' in window) {
     new ResizeObserver(() => {
@@ -1035,6 +1290,7 @@
   applyTranslations();
   buildPickers();
   buildHistoryFilter();
+  buildTaskSubjectOptions();
   updateTimerDisplay();
   setMode('login');
   setInterval(updateClock, 1000);
