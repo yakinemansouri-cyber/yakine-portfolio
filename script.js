@@ -211,7 +211,12 @@
   function load(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
+      if (!raw) return fallback;
+      try {
+        return JSON.parse(raw);
+      } catch (error) {
+        return key === SESSION_KEY ? raw : fallback;
+      }
     } catch (error) {
       return fallback;
     }
@@ -223,7 +228,7 @@
 
   function saveSession() {
     try {
-      if (session) localStorage.setItem(SESSION_KEY, session);
+      if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
       else localStorage.removeItem(SESSION_KEY);
     } catch (error) { /* blocked */ }
   }
