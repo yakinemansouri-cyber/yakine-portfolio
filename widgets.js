@@ -335,9 +335,10 @@
     if (!box) return;
     box.replaceChildren();
 
+    const opts = options || {};
     const select = $('historyFilter');
     const filter = select ? select.value : '';
-    const limit = options && Number.isFinite(options.limit) ? options.limit : 500;
+    const limit = Number.isFinite(opts.limit) ? opts.limit : 500;
     const keys = Object.keys(account.entries || {}).sort().reverse().filter(key => {
       if (!filter) return true;
       return (account.entries[key].subjects || []).indexOf(filter) !== -1;
@@ -350,6 +351,11 @@
         ? F.t('hist.none', { subject: F.subjectLabel(filter) })
         : F.t('hist.empty');
       box.appendChild(empty);
+      return;
+    }
+
+    if (opts.table) {
+      renderHistoryTable(account, keys, box);
       return;
     }
 
@@ -386,6 +392,94 @@
       row.append(dateEl, amount, text, meta);
       box.appendChild(row);
     });
+  }
+
+  function renderHistoryTable(account, keys, box) {
+    const wrap = document.createElement('div');
+    wrap.className = 'table-wrap';
+
+    const table = document.createElement('table');
+    table.className = 'session-table';
+    table.setAttribute('aria-label', F.t('hist.tableAria'));
+
+    const colgroup = document.createElement('colgroup');
+    [116, 84, 128, 176].forEach(width => {
+      const col = document.createElement('col');
+      col.style.width = width + 'px';
+      colgroup.appendChild(col);
+    });
+    colgroup.appendChild(document.createElement('col'));
+
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    ['hist.colDate', 'hist.colDuration', 'hist.colFocus', 'hist.colSubjects', 'hist.colNote'].forEach(key => {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = F.t(key);
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+
+    const tbody = document.createElement('tbody');
+    keys.forEach(key => {
+      const entry = account.entries[key];
+      const date = F.parseKey(key);
+
+      const row = document.createElement('tr');
+
+      const dateCell = document.createElement('td');
+      dateCell.className = 'cell-date';
+      dateCell.dataset.label = F.t('hist.colDate');
+      const dateValue = document.createElement('span');
+      dateValue.className = 'cell-value';
+      const dateStrong = document.createElement('strong');
+      dateStrong.textContent = F.dayNames()[date.getDay()] + ' ' + date.getDate();
+      dateValue.appendChild(dateStrong);
+      const time = F.savedTime(entry.savedAt);
+      if (time) {
+        const timeEl = document.createElement('small');
+        timeEl.textContent = time;
+        dateValue.appendChild(timeEl);
+      }
+      dateCell.appendChild(dateValue);
+
+      const durationCell = document.createElement('td');
+      durationCell.className = 'cell-duration';
+      durationCell.dataset.label = F.t('hist.colDuration');
+      durationCell.textContent = (Number(entry.minutes) || 0) + 'm';
+
+      const focusCell = document.createElement('td');
+      focusCell.className = 'cell-focus';
+      focusCell.dataset.label = F.t('hist.colFocus');
+      const level = entry.level ? F.levelByKey(entry.level) : null;
+      if (level) {
+        const dot = document.createElement('i');
+        dot.className = 'focus-dot';
+        dot.style.background = level.color;
+        dot.setAttribute('aria-hidden', 'true');
+        focusCell.append(dot, document.createTextNode(F.levelLabel(level.key)));
+      } else {
+        focusCell.textContent = '—';
+      }
+
+      const subjectsCell = document.createElement('td');
+      subjectsCell.className = 'cell-subjects';
+      subjectsCell.dataset.label = F.t('hist.colSubjects');
+      subjectsCell.textContent = (entry.subjects || []).map(F.subjectLabel).join(', ') || '—';
+
+      const noteCell = document.createElement('td');
+      noteCell.className = 'cell-note';
+      noteCell.dataset.label = F.t('hist.colNote');
+      noteCell.textContent = entry.note || F.t('hist.noNote');
+      if (entry.note) noteCell.title = entry.note;
+
+      row.append(dateCell, durationCell, focusCell, subjectsCell, noteCell);
+      tbody.appendChild(row);
+    });
+
+    table.append(colgroup, thead, tbody);
+    wrap.appendChild(table);
+    box.appendChild(wrap);
   }
 
   function buildTaskSubjectOptions() {
@@ -526,7 +620,7 @@
     renderTasks(account);
     renderDeadlines(account);
     buildHistoryFilter();
-    renderHistory(account, { limit: opts.historyLimit });
+    renderHistory(account, { limit: opts.historyLimit, table: opts.historyTable });
   }
 
   window.FocuslineWidgets = {

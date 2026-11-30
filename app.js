@@ -246,6 +246,12 @@
     'hist.empty': { en: 'Nothing logged yet. Your first session will appear here.', fr: 'Rien encore enregistré. Votre première séance apparaîtra ici.', ar: 'لم يُسجّل شيء بعد. ستظهر أول جلسة هنا.' },
     'hist.none': { en: 'No sessions with {subject}.', fr: 'Aucune séance en {subject}.', ar: 'لا توجد جلسات في {subject}.' },
     'hist.noNote': { en: 'No note', fr: 'Pas de note', ar: 'بدون ملاحظة' },
+    'hist.colDate': { en: 'Date', fr: 'Date', ar: 'التاريخ' },
+    'hist.colDuration': { en: 'Duration', fr: 'Durée', ar: 'المدة' },
+    'hist.colFocus': { en: 'Focus', fr: 'Concentration', ar: 'التركيز' },
+    'hist.colSubjects': { en: 'Subjects', fr: 'Matières', ar: 'المواد' },
+    'hist.colNote': { en: 'Note', fr: 'Note', ar: 'ملاحظة' },
+    'hist.tableAria': { en: 'All study sessions', fr: 'Toutes les séances d’étude', ar: 'كل جلسات الدراسة' },
 
     'foot.auth': { en: 'Saved in this browser only. Passwords are salted and hashed, but this is still a local log — not a server account.', fr: 'Enregistré uniquement dans ce navigateur. Les mots de passe sont salés et hachés, mais cela reste un journal local — pas un compte serveur.', ar: 'محفوظ في هذا المتصفح فقط. كلمات المرور مملّحة ومشفّرة، لكن هذا يبقى سجلاً محلياً — وليس حساباً على خادم.' },
     'foot.app': { en: 'Everything stays in this browser. Clear your browser data and the log is gone.', fr: 'Tout reste dans ce navigateur. Supprimez les données du navigateur et le journal disparaît.', ar: 'كل شيء محفوظ في هذا المتصفح. امسح بيانات المتصفح وسيختفي السجل.' },

@@ -15,7 +15,7 @@
   const historyLimit = 500;
 
   function paint() {
-    W.renderAll(account, { historyLimit: historyLimit });
+    W.renderAll(account, { historyLimit: historyLimit, historyTable: true });
   }
 
   paint();
@@ -24,7 +24,7 @@
   const filter = $('historyFilter');
   if (filter) {
     filter.addEventListener('change', () => {
-      W.renderHistory(account, { limit: historyLimit });
+      W.renderHistory(account, { limit: historyLimit, table: true });
     });
   }
 
