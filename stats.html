@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="focusline. — a private study log with a chart and streaks. By Yakine, 2éme LBI." />
+  <title>focusline. — stats</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="stats">
+  <div class="wrap">
+    <header class="head">
+      <a class="brand" href="dashboard.html" aria-label="focusline.">
+        <svg class="brand-mark" viewBox="0 0 48 32" aria-hidden="true">
+          <path d="M3 22 L13 10 L22 18 L32 6 L45 16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>focus<span class="dot">line.</span></span>
+      </a>
+      <div class="head-meta">
+        <div class="lang" id="langSwitch" role="group" aria-label="Language">
+          <button type="button" data-lang="en" class="active">EN</button>
+          <button type="button" data-lang="fr">FR</button>
+          <button type="button" data-lang="ar">AR</button>
+        </div>
+        <div class="clock-box">
+          <span class="clock-date" id="clockDate">—</span>
+          <span class="clock-live"><i class="live-dot" aria-hidden="true"></i><time class="clock" id="clock" dir="ltr">—</time></span>
+        </div>
+        <span class="credit">Yakine · 2éme LBI</span>
+      </div>
+    </header>
+
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation" data-i18n-aria="nav.aria">
+      <a href="dashboard.html" data-nav="dashboard" data-i18n="nav.dashboard">Overview</a>
+      <a href="log.html" data-nav="log" data-i18n="nav.log">Log session</a>
+      <a href="stats.html" data-nav="stats" data-i18n="nav.stats">Stats</a>
+      <a href="settings.html" data-nav="settings" data-i18n="nav.settings">Settings</a>
+    </nav>
+
+    <main id="top">
+      <section class="page-head">
+        <div>
+          <p class="tag eyebrow" data-i18n="stats.tag">Your study log</p>
+          <h1 class="page-title" data-i18n="stats.title">See the line.</h1>
+          <p class="lede" data-i18n="stats.lede">Charts, streaks and everything you have logged so far.</p>
+        </div>
+        <div class="who">
+          <a class="pill-link" href="log.html" data-i18n="dash.openLog">Log today’s session</a>
+          <button class="ghost" id="exportCsv" type="button" data-i18n="app.export">Export CSV</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2 data-i18n="chart.title">Study line</h2><span class="legend" data-i18n="chart.legend">minutes per day</span></div>
+        <div class="chart-box"><canvas id="chart" data-i18n-aria="chart.aria" aria-label="Minutes studied over the last seven days"></canvas></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2 data-i18n="donut.title">Where the time went</h2><span class="legend" data-i18n="donut.legend">last 7 days</span></div>
+        <div class="breakdown">
+          <div class="donut" id="donut">
+            <div class="donut-hole"><strong id="donutTotal">0h</strong><span data-i18n="donut.total">total</span></div>
+          </div>
+          <div class="subject-list" id="subjectList"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2 data-i18n="heat.title">Last 30 days</h2><span class="legend" id="heatmapNote"></span></div>
+        <div class="heatmap" id="heatmap" role="img" data-i18n-aria="heat.aria" aria-label="Study activity over the last 30 days"></div>
+        <div class="heat-legend"><span data-i18n="heat.less">less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span data-i18n="heat.more">more</span></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2 data-i18n="badge.title">Badges</h2><span class="legend" id="badgeCount"></span></div>
+        <div class="badges" id="badges"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 data-i18n="stats.history">All sessions</h2>
+          <label class="filter"><span data-i18n="hist.filter">Subject</span> <select id="historyFilter"><option value="">All</option></select></label>
+        </div>
+        <div class="history" id="history"></div>
+      </section>
+
+      <footer class="foot">
+        <span data-i18n="foot.app">Everything stays in this browser. Clear your browser data and the log is gone.</span>
+        <span class="foot-mark">focusline. · Yakine · 2éme LBI</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="widgets.js"></script>
+  <script src="stats.js"></script>
+</body>
+</html>

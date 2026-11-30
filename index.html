@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="focusline. — a private study log with a chart and streaks. By Yakine, 2éme LBI." />
-  <title>focusline. — log the work, see the line</title>
+  <title>focusline. — sign in</title>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body data-page="login">
   <div class="wrap">
     <header class="head">
-      <a class="brand" href="#top">
+      <a class="brand" href="index.html" aria-label="focusline.">
         <svg class="brand-mark" viewBox="0 0 48 32" aria-hidden="true">
           <path d="M3 22 L13 10 L22 18 L32 6 L45 16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
@@ -31,14 +31,13 @@
     </header>
 
     <main id="top">
-      <!-- LOGIN -->
       <section class="auth" id="auth">
-        <p class="tag" data-i18n="hero.tag">A private study log</p>
+        <p class="tag eyebrow" data-i18n="hero.tag">A private study log</p>
         <h1><span class="line" data-i18n="hero.line1">Log the work.</span><br /><span class="accent" data-i18n="hero.line2">See the line.</span></h1>
         <p class="lede" data-i18n="hero.lede">A quiet place to record study sessions, keep a streak and watch the hours add up. Nothing is shared.</p>
 
         <div class="card-stage">
-          <form class="auth-card" id="authForm">
+          <form class="auth-card" id="authForm" novalidate>
             <div class="card-top">
               <span id="cardKind">FOCUSLINE / MEMBER ACCESS</span>
               <span class="serial">FL—027</span>
@@ -47,175 +46,42 @@
             <div class="card-body">
               <div class="chip" aria-hidden="true">Y</div>
               <div class="fields">
-                <label><span data-i18n="auth.email">Email</span><input id="email" type="email" autocomplete="email" data-i18n-placeholder="auth.emailPh" placeholder="you@example.com" /></label>
+                <label>
+                  <span data-i18n="auth.email">Email</span>
+                  <input id="email" type="email" autocomplete="email" data-i18n-placeholder="auth.emailPh" placeholder="you@example.com" required />
+                </label>
                 <label>
                   <span><span data-i18n="auth.password">Password</span> <button class="show" id="showPassword" type="button" data-i18n="auth.show">Show</button></span>
-                  <input id="password" type="password" autocomplete="current-password" data-i18n-placeholder="auth.passwordPh" placeholder="At least 6 characters" />
+                  <input id="password" type="password" autocomplete="current-password" data-i18n-placeholder="auth.passwordPh" placeholder="At least 8 characters" required />
+                </label>
+                <label id="confirmWrap" hidden>
+                  <span data-i18n="auth.confirm">Confirm password</span>
+                  <input id="passwordConfirm" type="password" autocomplete="new-password" data-i18n-placeholder="auth.confirmPh" placeholder="Repeat your password" />
                 </label>
               </div>
             </div>
+            <p class="password-hint" id="passwordHint" data-i18n="auth.passwordHint" hidden>Use at least 8 characters. Longer is better.</p>
+            <label class="remember">
+              <input type="checkbox" id="remember" checked />
+              <span data-i18n="auth.remember">Keep me signed in for 7 days</span>
+            </label>
             <button type="submit" id="authSubmit"><span id="authSubmitLabel" data-i18n="auth.enter">Enter</span> <span aria-hidden="true">→</span></button>
             <p class="auth-note" id="authNote" role="status" data-i18n="auth.noteLogin">Already have a log? Enter your email and password.</p>
           </form>
         </div>
 
         <button class="link" id="toggleMode" type="button" data-i18n="auth.toggleLogin">New here? Create a log</button>
+        <p class="auth-local" data-i18n="auth.noRecovery">There is no password reset: this log lives only in this browser.</p>
+
         <footer class="foot auth-foot">
-          <span data-i18n="foot.auth">Saved in this browser only. This is a local demo login, not a secure account.</span>
+          <span data-i18n="foot.auth">Saved in this browser only. Passwords are salted and hashed, but this is still a local log — not a server account.</span>
           <span class="foot-mark">Yakine · 2éme LBI</span>
-        </footer>
-      </section>
-
-      <!-- APP -->
-      <section class="app" id="app" hidden>
-        <div class="app-head">
-          <div>
-            <p class="tag" data-i18n="app.tag">Your study log</p>
-            <h1 data-i18n="app.title">What did you study today?</h1>
-          </div>
-          <div class="who"><span id="hello">Hello</span><button class="ghost" id="exportCsv" type="button" data-i18n="app.export">Export CSV</button><button class="ghost" id="logout" type="button" data-i18n="app.logout">Log out</button></div>
-        </div>
-
-        <!-- TODAY'S SESSION -->
-        <section class="card entry-card">
-          <div class="card-head"><h2 data-i18n="today.title">Today's session</h2><span class="legend" id="todayLabel"></span></div>
-
-          <div class="entry-row">
-            <input id="minutes" type="number" min="0" max="1440" data-i18n-placeholder="today.minutesPh" placeholder="Minutes studied" />
-            <button id="saveEntry" type="button" data-i18n="today.save">Save session</button>
-          </div>
-
-          <div class="level-row">
-            <span class="mini-label" data-i18n="today.focus">Focus</span>
-            <div class="levels" id="levels" role="group" aria-label="Choose your focus level"></div>
-          </div>
-
-          <div class="tag-row">
-            <span class="mini-label" data-i18n="today.subjects">Subjects</span>
-            <div class="tags" id="tags" role="group" aria-label="Choose subjects"></div>
-          </div>
-
-          <input class="note-input" id="note" type="text" maxlength="140" data-i18n-placeholder="today.notePh" placeholder="One line about the session…" />
-        </section>
-
-        <!-- STUDY PLAN -->
-        <section class="card">
-          <div class="card-head">
-            <h2 data-i18n="task.title">Study plan</h2>
-            <span class="legend" id="taskCount"></span>
-          </div>
-          <form class="mini-form" id="taskForm">
-            <input id="taskTitle" type="text" maxlength="90" required data-i18n-placeholder="task.titlePh" placeholder="What do you need to cover?" />
-            <select id="taskSubject" data-i18n-aria="task.subjectAria" aria-label="Subject for task"></select>
-            <button type="submit" data-i18n="task.add">Add task</button>
-          </form>
-          <div class="task-list" id="taskList" aria-live="polite"></div>
-        </section>
-
-        <!-- POMODORO -->
-        <section class="card timer-card">
-          <div class="card-head"><h2 data-i18n="timer.title">Focus timer</h2><span class="legend" id="timerStatus">FOCUS / 25</span></div>
-          <div class="timer-body">
-            <div class="timer-display" id="timerDisplay" role="timer" aria-live="polite">25:00</div>
-            <div class="timer-actions">
-              <button id="timerStart" type="button" data-i18n="timer.start">Start</button>
-              <button class="ghost" id="timerReset" type="button" data-i18n="timer.reset">Reset</button>
-            </div>
-          </div>
-          <p class="timer-note" id="timerNote" data-i18n="timer.note">Finish a block and it fills the form for you.</p>
-        </section>
-
-        <!-- GOAL + NUMBERS -->
-        <section class="summary">
-          <div class="goal-card">
-            <div class="goal-ring">
-              <svg viewBox="0 0 120 120" aria-hidden="true">
-                <circle class="ring-bg" cx="60" cy="60" r="52" />
-                <circle class="ring-fill" id="goalRing" cx="60" cy="60" r="52" />
-              </svg>
-              <div class="goal-value"><strong id="goalPercent">0%</strong><span data-i18n="goal.of">of goal</span></div>
-            </div>
-            <div class="goal-copy">
-              <span class="mini-label" data-i18n="goal.label">WEEKLY GOAL</span>
-              <strong id="goalText">0 / 10h</strong>
-              <label class="goal-edit"><span data-i18n="goal.edit">Goal</span> <input id="weekGoal" type="number" min="1" max="80" step="1" value="10" /> <span data-i18n="goal.hour">h</span></label>
-            </div>
-          </div>
-
-          <section class="numbers" aria-label="Study summary">
-            <div><strong id="streak">0</strong><span data-i18n="num.streak">day streak</span></div>
-            <div><strong id="hours">0h</strong><span data-i18n="num.week">this week</span></div>
-            <div><strong id="sessions">0</strong><span data-i18n="num.sessions">sessions</span></div>
-          </section>
-        </section>
-
-        <!-- DEADLINES -->
-        <section class="card">
-          <div class="card-head">
-            <h2 data-i18n="deadline.title">Upcoming deadlines</h2>
-            <span class="legend" id="deadlineCount"></span>
-          </div>
-          <form class="mini-form" id="deadlineForm">
-            <input id="deadlineTitle" type="text" maxlength="90" required data-i18n-placeholder="deadline.titlePh" placeholder="Exam or assignment" />
-            <input id="deadlineDate" type="date" required data-i18n-aria="deadline.dateAria" aria-label="Deadline date" />
-            <button type="submit" data-i18n="deadline.add">Add date</button>
-          </form>
-          <div class="deadline-list" id="deadlineList" aria-live="polite"></div>
-        </section>
-
-        <!-- WEEK BARS -->
-        <section class="card">
-          <div class="card-head"><h2 data-i18n="week.title">Last seven days</h2><span class="legend" id="patternNote"></span></div>
-          <div class="week" id="week"></div>
-        </section>
-
-        <!-- CHART -->
-        <section class="card">
-          <div class="card-head"><h2 data-i18n="chart.title">Study line</h2><span class="legend" data-i18n="chart.legend">minutes per day</span></div>
-          <div class="chart-box"><canvas id="chart" data-i18n-aria="chart.aria" aria-label="Minutes studied over the last seven days"></canvas></div>
-        </section>
-
-        <!-- SUBJECT BREAKDOWN -->
-        <section class="card">
-          <div class="card-head"><h2 data-i18n="donut.title">Where the time went</h2><span class="legend" data-i18n="donut.legend">last 7 days</span></div>
-          <div class="breakdown">
-            <div class="donut" id="donut">
-              <div class="donut-hole"><strong id="donutTotal">0h</strong><span data-i18n="donut.total">total</span></div>
-            </div>
-            <div class="subject-list" id="subjectList"></div>
-          </div>
-        </section>
-
-        <!-- HEATMAP -->
-        <section class="card">
-          <div class="card-head"><h2 data-i18n="heat.title">Last 30 days</h2><span class="legend" id="heatmapNote"></span></div>
-          <div class="heatmap" id="heatmap" role="img" data-i18n-aria="heat.aria" aria-label="Study activity over the last 30 days"></div>
-          <div class="heat-legend"><span data-i18n="heat.less">less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span data-i18n="heat.more">more</span></div>
-        </section>
-
-        <!-- BADGES -->
-        <section class="card">
-          <div class="card-head"><h2 data-i18n="badge.title">Badges</h2><span class="legend" id="badgeCount"></span></div>
-          <div class="badges" id="badges"></div>
-        </section>
-
-        <!-- HISTORY -->
-        <section class="card">
-          <div class="card-head">
-            <h2 data-i18n="hist.title">Recent sessions</h2>
-            <label class="filter"><span data-i18n="hist.filter">Subject</span> <select id="historyFilter"><option value="">All</option></select></label>
-          </div>
-          <div class="history" id="history"></div>
-        </section>
-
-        <footer class="foot">
-          <span data-i18n="foot.app">Everything stays in this browser. Clear your browser data and the log is gone.</span>
-          <span class="foot-mark">focusline. · Yakine · 2éme LBI</span>
         </footer>
       </section>
     </main>
   </div>
 
-  <script src="script.js"></script>
+  <script src="app.js"></script>
+  <script src="login.js"></script>
 </body>
 </html>

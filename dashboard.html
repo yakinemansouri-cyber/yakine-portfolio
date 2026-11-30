@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="focusline. — a private study log with a chart and streaks. By Yakine, 2éme LBI." />
+  <title>focusline. — overview</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="dashboard">
+  <div class="wrap">
+    <header class="head">
+      <a class="brand" href="dashboard.html" aria-label="focusline.">
+        <svg class="brand-mark" viewBox="0 0 48 32" aria-hidden="true">
+          <path d="M3 22 L13 10 L22 18 L32 6 L45 16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>focus<span class="dot">line.</span></span>
+      </a>
+      <div class="head-meta">
+        <div class="lang" id="langSwitch" role="group" aria-label="Language">
+          <button type="button" data-lang="en" class="active">EN</button>
+          <button type="button" data-lang="fr">FR</button>
+          <button type="button" data-lang="ar">AR</button>
+        </div>
+        <div class="clock-box">
+          <span class="clock-date" id="clockDate">—</span>
+          <span class="clock-live"><i class="live-dot" aria-hidden="true"></i><time class="clock" id="clock" dir="ltr">—</time></span>
+        </div>
+        <span class="credit">Yakine · 2éme LBI</span>
+      </div>
+    </header>
+
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation" data-i18n-aria="nav.aria">
+      <a href="dashboard.html" data-nav="dashboard" data-i18n="nav.dashboard">Overview</a>
+      <a href="log.html" data-nav="log" data-i18n="nav.log">Log session</a>
+      <a href="stats.html" data-nav="stats" data-i18n="nav.stats">Stats</a>
+      <a href="settings.html" data-nav="settings" data-i18n="nav.settings">Settings</a>
+    </nav>
+
+    <main id="top">
+      <section class="page-head">
+        <div>
+          <p class="tag eyebrow" data-i18n="app.tag">Your study log</p>
+          <h1 data-i18n="app.title">What did you study today?</h1>
+          <p class="lede" data-i18n="dash.lede">A quick look at your week. Open the log to add today’s session.</p>
+        </div>
+        <div class="who">
+          <span id="hello">Hello</span>
+          <a class="pill-link" href="log.html" data-i18n="dash.openLog">Log today’s session</a>
+          <button class="ghost" id="logout" type="button" data-i18n="app.logout">Log out</button>
+        </div>
+      </section>
+
+      <section class="summary">
+        <div class="goal-card">
+          <div class="goal-ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="52" />
+              <circle class="ring-fill" id="goalRing" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="goal-value"><strong id="goalPercent">0%</strong><span data-i18n="goal.of">of goal</span></div>
+          </div>
+          <div class="goal-copy">
+            <span class="mini-label" data-i18n="goal.label">WEEKLY GOAL</span>
+            <strong id="goalText">0 / 10h</strong>
+            <a class="goal-link" href="settings.html" data-i18n="goal.editLink">Edit goal in settings</a>
+          </div>
+        </div>
+
+        <section class="numbers" aria-label="Study summary">
+          <div><strong id="streak">0</strong><span data-i18n="num.streak">day streak</span></div>
+          <div><strong id="hours">0h</strong><span data-i18n="num.week">this week</span></div>
+          <div><strong id="sessions">0</strong><span data-i18n="num.sessions">sessions</span></div>
+        </section>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2 data-i18n="week.title">Last seven days</h2><span class="legend" id="patternNote"></span></div>
+        <div class="week" id="week"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 data-i18n="task.title">Study plan</h2>
+          <span class="legend" id="taskCount"></span>
+        </div>
+        <form class="mini-form" id="taskForm">
+          <input id="taskTitle" type="text" maxlength="90" required data-i18n-placeholder="task.titlePh" placeholder="What do you need to cover?" />
+          <select id="taskSubject" data-i18n-aria="task.subjectAria" aria-label="Subject for task"></select>
+          <button type="submit" data-i18n="task.add">Add task</button>
+        </form>
+        <div class="task-list" id="taskList" aria-live="polite"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 data-i18n="deadline.title">Upcoming deadlines</h2>
+          <span class="legend" id="deadlineCount"></span>
+        </div>
+        <form class="mini-form" id="deadlineForm">
+          <input id="deadlineTitle" type="text" maxlength="90" required data-i18n-placeholder="deadline.titlePh" placeholder="Exam or assignment" />
+          <input id="deadlineDate" type="date" required data-i18n-aria="deadline.dateAria" aria-label="Deadline date" />
+          <button type="submit" data-i18n="deadline.add">Add date</button>
+        </form>
+        <div class="deadline-list" id="deadlineList" aria-live="polite"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 data-i18n="hist.title">Recent sessions</h2>
+          <a class="card-link" href="stats.html" data-i18n="hist.viewAll">View all</a>
+        </div>
+        <div class="history" id="history"></div>
+      </section>
+
+      <footer class="foot">
+        <span data-i18n="foot.app">Everything stays in this browser. Clear your browser data and the log is gone.</span>
+        <span class="foot-mark">focusline. · Yakine · 2éme LBI</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="widgets.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
