@@ -22,16 +22,16 @@
   const PROTECTED_FILES = ['dashboard.html', 'log.html', 'stats.html', 'settings.html'];
 
   const LEVELS = [
-    { key: 'scattered', color: '#8b93a3' },
-    { key: 'light', color: '#7d9bbd' },
-    { key: 'steady', color: '#5d81ad' },
-    { key: 'focused', color: '#4a6fa5' },
-    { key: 'deep', color: '#1b2b45' }
+    { key: 'scattered', color: '#6c7a89' },
+    { key: 'light', color: '#7aa6c2' },
+    { key: 'steady', color: '#8ab6d6' },
+    { key: 'focused', color: '#9b8cff' },
+    { key: 'deep', color: '#5eead4' }
   ];
   const SUBJECTS = ['SQL', 'Excel', 'Power BI', 'HTML/CSS', 'JavaScript', 'French', 'Other'];
   const SUBJECT_COLOURS = {
-    'SQL': '#4a6fa5', 'Excel': '#6f94b5', 'Power BI': '#a87524',
-    'HTML/CSS': '#3f7c78', 'JavaScript': '#7d6b91', 'French': '#a2636b', 'Other': '#87929f'
+    'SQL': '#9b8cff', 'Excel': '#5eead4', 'Power BI': '#ffc857',
+    'HTML/CSS': '#7aa6c2', 'JavaScript': '#f4a261', 'French': '#e87aa0', 'Other': '#8b93a7'
   };
 
   const DAYS_I18N = {

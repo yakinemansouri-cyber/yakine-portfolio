@@ -118,9 +118,9 @@
     const slot = plotW / 6;
 
     const styles = getComputedStyle(document.documentElement);
-    const muted = styles.getPropertyValue('--muted').trim() || '#667386';
-    const accent = styles.getPropertyValue('--accent').trim() || '#4a6fa5';
-    const line = styles.getPropertyValue('--line').trim() || 'rgba(27,43,69,.12)';
+    const muted = styles.getPropertyValue('--muted').trim() || '#9aa3bb';
+    const accent = styles.getPropertyValue('--accent').trim() || '#9b8cff';
+    const line = styles.getPropertyValue('--line').trim() || 'rgba(244,242,237,.14)';
     const mono = styles.getPropertyValue('--mono').trim() || 'monospace';
 
     ctx.font = '10px ' + mono;
@@ -163,7 +163,7 @@
       ctx.arc(point.x, point.y, 6, 0, Math.PI * 2);
       ctx.fillStyle = point.colour;
       ctx.fill();
-      ctx.strokeStyle = '#fffdf8';
+      ctx.strokeStyle = '#0f1220';
       ctx.lineWidth = 2;
       ctx.stroke();
     });
