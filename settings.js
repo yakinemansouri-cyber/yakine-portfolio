@@ -39,6 +39,9 @@
     document.querySelectorAll('[data-set-lang]').forEach(button => {
       button.classList.toggle('active', button.dataset.setLang === F.getLang());
     });
+    document.querySelectorAll('[data-set-theme]').forEach(button => {
+      button.classList.toggle('active', button.dataset.setTheme === F.getTheme());
+    });
   }
 
   renderAccount();
@@ -66,6 +69,14 @@
     languageBox.addEventListener('click', event => {
       const button = event.target.closest('[data-set-lang]');
       if (button) F.setLang(button.dataset.setLang);
+    });
+  }
+
+  const themeBox = $('themeChoices');
+  if (themeBox) {
+    themeBox.addEventListener('click', event => {
+      const button = event.target.closest('[data-set-theme]');
+      if (button) F.setTheme(button.dataset.setTheme);
     });
   }
 

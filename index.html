@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="focusline. — a private study log with a chart and streaks. By Yakine, 2éme LBI." />
   <title>focusline. — sign in</title>
+  <script>
+    (function () {
+      try {
+        var theme = JSON.parse(localStorage.getItem('focusline_theme') || '"system"');
+        if (['light', 'dark', 'system'].indexOf(theme) === -1) theme = 'system';
+        var light = theme === 'light' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: light)').matches);
+        document.documentElement.dataset.theme = light ? 'light' : 'dark';
+      } catch (error) { document.documentElement.dataset.theme = 'dark'; }
+    })();
+  </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="style.css" />
 </head>

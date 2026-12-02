@@ -7,6 +7,7 @@
   const SESSION_KEY = 'focusline_session';
   const LEGACY_SESSION_KEY = 'focusline_auth';
   const LANG_KEY = 'focusline_lang';
+  const THEME_KEY = 'focusline_theme';
   const ATTEMPTS_KEY = 'focusline_attempts';
   const PBKDF2_ITERATIONS = 200000;
   const SESSION_DAYS = 7;
@@ -143,8 +144,14 @@
     'settings.goal': { en: 'Weekly goal', fr: 'Objectif hebdomadaire', ar: 'الهدف الأسبوعي' },
     'settings.goalHelp': { en: 'Hours per week', fr: 'Heures par semaine', ar: 'ساعات في الأسبوع' },
     'settings.saveGoal': { en: 'Save goal', fr: 'Enregistrer l’objectif', ar: 'حفظ الهدف' },
-    'settings.goalSaved': { en: 'Goal updated.', fr: 'Objectif mis à jour.', ar: 'تم تحديث الهدف.' },    'settings.language': { en: 'Language', fr: 'Langue', ar: 'اللغة' },
+    'settings.goalSaved': { en: 'Goal updated.', fr: 'Objectif mis à jour.', ar: 'تم تحديث الهدف.' },
+    'settings.language': { en: 'Language', fr: 'Langue', ar: 'اللغة' },
     'settings.languageHelp': { en: 'The whole site switches language, including Arabic right-to-left.', fr: 'Tout le site change de langue, y compris l’arabe de droite à gauche.', ar: 'يتغير الموقع كله، بما في ذلك العربية من اليمين إلى اليسار.' },
+    'settings.theme': { en: 'Appearance', fr: 'Apparence', ar: 'المظهر' },
+    'settings.themeHelp': { en: 'Pick a theme or follow your device setting.', fr: 'Choisissez un thème ou suivez le réglage de votre appareil.', ar: 'اختر سمة أو اتبع إعداد جهازك.' },
+    'theme.light': { en: 'Light', fr: 'Clair', ar: 'فاتح' },
+    'theme.dark': { en: 'Dark', fr: 'Sombre', ar: 'داكن' },
+    'theme.system': { en: 'System', fr: 'Système', ar: 'النظام' },
     'settings.changePassword': { en: 'Change password', fr: 'Changer le mot de passe', ar: 'تغيير كلمة المرور' },
     'settings.currentPassword': { en: 'Current password', fr: 'Mot de passe actuel', ar: 'كلمة المرور الحالية' },
     'settings.newPassword': { en: 'New password', fr: 'Nouveau mot de passe', ar: 'كلمة المرور الجديدة' },
@@ -281,6 +288,7 @@
     account: null,
     session: null,
     lang: 'en',
+    theme: 'system',
     page: 'dashboard',
     guard: false,
     wired: false
@@ -671,6 +679,45 @@
     document.dispatchEvent(new CustomEvent('focusline:lang'));
   }
 
+  /* ---------- Theme ---------- */
+  function getTheme() {
+    const saved = load(THEME_KEY, 'system');
+    return ['light', 'dark', 'system'].indexOf(saved) === -1 ? 'system' : saved;
+  }
+
+  function prefersLight() {
+    try {
+      return window.matchMedia('(prefers-color-scheme: light)').matches;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function applyTheme(pref) {
+    const resolved = pref === 'light' || (pref === 'system' && prefersLight()) ? 'light' : 'dark';
+    state.theme = pref;
+    document.documentElement.dataset.theme = resolved;
+  }
+
+  function setTheme(pref) {
+    if (['light', 'dark', 'system'].indexOf(pref) === -1) return;
+    saveJson(THEME_KEY, pref);
+    applyTheme(pref);
+    document.querySelectorAll('[data-set-theme]').forEach(button => {
+      button.classList.toggle('active', button.dataset.setTheme === pref);
+    });
+    document.dispatchEvent(new CustomEvent('focusline:theme'));
+  }
+
+  function wireTheme() {
+    try {
+      const media = window.matchMedia('(prefers-color-scheme: light)');
+      const onChange = () => { if (state.theme === 'system') applyTheme('system'); };
+      if (media.addEventListener) media.addEventListener('change', onChange);
+      else if (media.addListener) media.addListener(onChange);
+    } catch (error) { /* matchMedia unavailable */ }
+  }
+
   /* ---------- Clock ---------- */
   function pad(number) {
     return String(number).padStart(2, '0');
@@ -944,9 +991,12 @@
     const settings = options || {};
     state.page = settings.page || (document.body && document.body.dataset.page) || 'dashboard';
     state.lang = getLang();
+    state.theme = getTheme();
     state.accounts = getAccounts();
     state.guard = Boolean(settings.guard);
 
+    applyTheme(state.theme);
+    wireTheme();
     wireLanguage();
     wireClock();
     wireStorage();
@@ -995,6 +1045,8 @@
     levelLabel: levelLabel,
     getLang: getLang,
     setLang: setLang,
+    getTheme: getTheme,
+    setTheme: setTheme,
     getAccounts: getAccounts,
     getAccount: getAccount,
     persistAccount: persistAccount,
