@@ -118,9 +118,4 @@
       }
     });
   }
-
-  const exportButton = $('exportCsv');
-  if (exportButton) {
-    exportButton.addEventListener('click', () => F.exportCsv(account));
-  }
 })();

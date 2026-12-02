@@ -28,11 +28,6 @@
     });
   }
 
-  const exportButton = $('exportCsv');
-  if (exportButton) {
-    exportButton.addEventListener('click', () => F.exportCsv(account));
-  }
-
   const chart = $('chart');
   if (chart && 'ResizeObserver' in window) {
     new ResizeObserver(() => W.drawChart(account)).observe(chart);

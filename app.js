@@ -22,16 +22,16 @@
   const PROTECTED_FILES = ['dashboard.html', 'log.html', 'stats.html', 'settings.html'];
 
   const LEVELS = [
-    { key: 'scattered', color: '#6c7a89' },
-    { key: 'light', color: '#7aa6c2' },
-    { key: 'steady', color: '#8ab6d6' },
-    { key: 'focused', color: '#9b8cff' },
-    { key: 'deep', color: '#5eead4' }
+    { key: 'scattered', color: '#8b93a3' },
+    { key: 'light', color: '#7d9bbd' },
+    { key: 'steady', color: '#5d81ad' },
+    { key: 'focused', color: '#4a6fa5' },
+    { key: 'deep', color: '#1b2b45' }
   ];
   const SUBJECTS = ['SQL', 'Excel', 'Power BI', 'HTML/CSS', 'JavaScript', 'French', 'Other'];
   const SUBJECT_COLOURS = {
-    'SQL': '#9b8cff', 'Excel': '#5eead4', 'Power BI': '#ffc857',
-    'HTML/CSS': '#7aa6c2', 'JavaScript': '#f4a261', 'French': '#e87aa0', 'Other': '#8b93a7'
+    'SQL': '#4a6fa5', 'Excel': '#6f94b5', 'Power BI': '#a87524',
+    'HTML/CSS': '#3f7c78', 'JavaScript': '#7d6b91', 'French': '#a2636b', 'Other': '#87929f'
   };
 
   const DAYS_I18N = {
@@ -56,15 +56,15 @@
     'meta.title.settings': { en: 'focusline. — settings', fr: 'focusline. — réglages', ar: 'فوكاس لاين — الإعدادات' },
 
     'nav.aria': { en: 'Main navigation', fr: 'Navigation principale', ar: 'التنقل الرئيسي' },
-    'nav.dashboard': { en: 'Overview', fr: 'Vue d’ensemble', ar: 'نظرة عامة' },
+    'nav.dashboard': { en: 'This week', fr: 'Cette semaine', ar: 'هذا الأسبوع' },
     'nav.log': { en: 'Log session', fr: 'Noter une séance', ar: 'تسجيل جلسة' },
     'nav.stats': { en: 'Stats', fr: 'Statistiques', ar: 'الإحصائيات' },
     'nav.settings': { en: 'Settings', fr: 'Réglages', ar: 'الإعدادات' },
 
     'hero.tag': { en: 'A private study log', fr: 'Un journal d’étude privé', ar: 'سجل دراسة خاص' },
-    'hero.line1': { en: 'Log the work.', fr: 'Notez le travail.', ar: 'سجّل عملك.' },
-    'hero.line2': { en: 'See the line.', fr: 'Voyez la courbe.', ar: 'شاهد الخط.' },
-    'hero.lede': { en: 'A quiet place to record study sessions, keep a streak and watch the hours add up. Nothing is shared.', fr: 'Un endroit calme pour noter vos séances, garder votre série et voir les heures s’additionner. Rien n’est partagé.', ar: 'مكان هادئ لتسجيل جلسات الدراسة، والحفاظ على السلسلة، ومشاهدة الساعات تتزايد. لا شيء يُشارك.' },
+    'hero.line1': { en: 'Study hours, recorded.', fr: 'Vos heures d’étude, notées.', ar: 'ساعات دراستك، مسجّلة.' },
+    'hero.line2': { en: 'Your week, at a glance.', fr: 'Votre semaine, en un regard.', ar: 'أسبوعك في لمحة.' },
+    'hero.lede': { en: 'Record each session, keep your streak and see where the hours went. Everything stays in this browser.', fr: 'Notez chaque séance, gardez votre série et voyez où passent vos heures. Tout reste dans ce navigateur.', ar: 'سجّل كل جلسة، حافظ على سلسلتك، واعرف أين ذهبت الساعات. كل شيء يبقى في هذا المتصفح.' },
 
     'auth.email': { en: 'Email', fr: 'E-mail', ar: 'البريد الإلكتروني' },
     'auth.emailPh': { en: 'you@example.com', fr: 'vous@exemple.com', ar: 'vous@exemple.com' },
@@ -81,6 +81,10 @@
     'auth.noteRegister': { en: 'Choose an email and a password of at least 8 characters.', fr: 'Choisissez un e-mail et un mot de passe d’au moins 8 caractères.', ar: 'اختر بريداً وكلمة مرور من 8 أحرف على الأقل.' },
     'auth.cardLogin': { en: 'FOCUSLINE / MEMBER ACCESS', fr: 'FOCUSLINE / ACCÈS MEMBRE', ar: 'فوكاس لاين / دخول العضو' },
     'auth.cardRegister': { en: 'FOCUSLINE / NEW MEMBER', fr: 'FOCUSLINE / NOUVEAU MEMBRE', ar: 'فوكاس لاين / عضو جديد' },
+    'auth.titleLogin': { en: 'Welcome back', fr: 'Bon retour', ar: 'مرحباً بعودتك' },
+    'auth.subLogin': { en: 'Sign in to your study log.', fr: 'Connectez-vous à votre journal d’étude.', ar: 'سجّل الدخول إلى سجل دراستك.' },
+    'auth.titleRegister': { en: 'Start a new log', fr: 'Commencer un journal', ar: 'ابدأ سجلاً جديداً' },
+    'auth.subRegister': { en: 'One account for this browser only.', fr: 'Un compte pour ce navigateur uniquement.', ar: 'حساب واحد لهذا المتصفح فقط.' },
     'auth.toggleLogin': { en: 'New here? Create a log', fr: 'Nouveau ici ? Créer un journal', ar: 'جديد هنا؟ أنشئ سجلاً' },
     'auth.toggleRegister': { en: 'Already have a log? Enter', fr: 'Déjà un journal ? Entrer', ar: 'لديك سجل؟ ادخل' },
     'auth.remember': { en: 'Keep me signed in for 7 days', fr: 'Rester connecté 7 jours', ar: 'ابقني مسجلاً لمدة 7 أيام' },
@@ -99,19 +103,22 @@
 
     'hello': { en: 'Hello', fr: 'Bonjour', ar: 'مرحباً' },
     'hello.friend': { en: 'there', fr: 'là', ar: 'هناك' },
+    'welcome.morning': { en: 'Good morning, {name}', fr: 'Bonjour, {name}', ar: 'صباح الخير، {name}' },
+    'welcome.afternoon': { en: 'Good afternoon, {name}', fr: 'Bon après-midi, {name}', ar: 'طاب يومك، {name}' },
+    'welcome.evening': { en: 'Good evening, {name}', fr: 'Bonsoir, {name}', ar: 'مساء الخير، {name}' },
     'app.tag': { en: 'Your study log', fr: 'Votre journal d’étude', ar: 'سجل دراستك' },
-    'app.title': { en: 'What did you study today?', fr: 'Qu’avez-vous étudié aujourd’hui ?', ar: 'ماذا درست اليوم؟' },
+    'app.title': { en: 'Your study week', fr: 'Votre semaine d’étude', ar: 'أسبوع دراستك' },
     'app.export': { en: 'Export CSV', fr: 'Exporter CSV', ar: 'تصدير CSV' },
     'app.logout': { en: 'Log out', fr: 'Déconnexion', ar: 'خروج' },
 
-    'dash.lede': { en: 'A quick look at your week. Open the log to add today’s session.', fr: 'Un aperçu de votre semaine. Ouvrez le journal pour ajouter la séance du jour.', ar: 'نظرة سريعة على أسبوعك. افتح السجل لإضافة جلسة اليوم.' },
+    'dash.lede': { en: 'A quick look at your week. Add today’s session from the log page.', fr: 'Un aperçu de votre semaine. Ajoutez la séance du jour depuis le journal.', ar: 'نظرة سريعة على أسبوعك. أضف جلسة اليوم من صفحة السجل.' },
     'dash.openLog': { en: 'Log today’s session', fr: 'Noter la séance du jour', ar: 'سجّل جلسة اليوم' },
     'hist.viewAll': { en: 'View all', fr: 'Tout voir', ar: 'عرض الكل' },
 
     'log.tag': { en: 'Log a session', fr: 'Noter une séance', ar: 'تسجيل جلسة' },
-    'log.title': { en: 'Put the work on the line.', fr: 'Mettez le travail sur la courbe.', ar: 'ضع العمل على الخط.' },
-    'log.lede': { en: 'One entry per day. Saving again updates today’s line.', fr: 'Une entrée par jour. Enregistrer à nouveau met à jour la ligne du jour.', ar: 'مدخل واحد كل يوم. الحفظ مجدداً يحدّث خط اليوم.' },
-    'log.back': { en: 'Back to overview', fr: 'Retour à la vue d’ensemble', ar: 'العودة إلى النظرة العامة' },
+    'log.title': { en: 'Record today’s study.', fr: 'Notez l’étude du jour.', ar: 'سجّل دراسة اليوم.' },
+    'log.lede': { en: 'One entry per day. Saving again updates today’s entry.', fr: 'Une entrée par jour. Enregistrer à nouveau met à jour l’entrée du jour.', ar: 'مدخل واحد كل يوم. الحفظ مجدداً يحدّث مدخل اليوم.' },
+    'log.back': { en: 'Back to this week', fr: 'Retour à cette semaine', ar: 'العودة إلى هذا الأسبوع' },
     'log.glance': { en: 'Today at a glance', fr: 'Le jour en un coup d’œil', ar: 'اليوم في لمحة' },
     'log.glanceToday': { en: 'Minutes', fr: 'Minutes', ar: 'الدقائق' },
     'log.glanceFocus': { en: 'Focus', fr: 'Concentration', ar: 'التركيز' },
@@ -119,12 +126,12 @@
     'log.openStats': { en: 'Open stats', fr: 'Voir les statistiques', ar: 'افتح الإحصائيات' },
 
     'stats.tag': { en: 'Your study log', fr: 'Votre journal d’étude', ar: 'سجل دراستك' },
-    'stats.title': { en: 'See the line.', fr: 'Voyez la courbe.', ar: 'شاهد الخط.' },
-    'stats.lede': { en: 'Charts, streaks and everything you have logged so far.', fr: 'Graphiques, séries et tout ce que vous avez enregistré.', ar: 'رسوم وسلاسل وكل ما سجّلته حتى الآن.' },
+    'stats.title': { en: 'Your study record.', fr: 'Votre relevé d’étude.', ar: 'سجل دراستك.' },
+    'stats.lede': { en: 'Charts, streaks and every session you have saved so far.', fr: 'Graphiques, séries et toutes les séances enregistrées.', ar: 'رسوم وسلاسل وكل جلسة سجّلتها حتى الآن.' },
     'stats.history': { en: 'All sessions', fr: 'Toutes les séances', ar: 'كل الجلسات' },
 
     'settings.tag': { en: 'Your setup', fr: 'Vos réglages', ar: 'إعداداتك' },
-    'settings.title': { en: 'Settings.', fr: 'Réglages.', ar: 'الإعدادات.' },
+    'settings.title': { en: 'Settings', fr: 'Réglages', ar: 'الإعدادات' },
     'settings.lede': { en: 'Account, goal and language — all stored in this browser.', fr: 'Compte, objectif et langue — tout est stocké dans ce navigateur.', ar: 'الحساب والهدف واللغة — كلها محفوظة في هذا المتصفح.' },
     'settings.account': { en: 'Account', fr: 'Compte', ar: 'الحساب' },
     'settings.email': { en: 'Email', fr: 'E-mail', ar: 'البريد الإلكتروني' },
@@ -136,8 +143,7 @@
     'settings.goal': { en: 'Weekly goal', fr: 'Objectif hebdomadaire', ar: 'الهدف الأسبوعي' },
     'settings.goalHelp': { en: 'Hours per week', fr: 'Heures par semaine', ar: 'ساعات في الأسبوع' },
     'settings.saveGoal': { en: 'Save goal', fr: 'Enregistrer l’objectif', ar: 'حفظ الهدف' },
-    'settings.goalSaved': { en: 'Goal updated.', fr: 'Objectif mis à jour.', ar: 'تم تحديث الهدف.' },
-    'settings.language': { en: 'Language', fr: 'Langue', ar: 'اللغة' },
+    'settings.goalSaved': { en: 'Goal updated.', fr: 'Objectif mis à jour.', ar: 'تم تحديث الهدف.' },    'settings.language': { en: 'Language', fr: 'Langue', ar: 'اللغة' },
     'settings.languageHelp': { en: 'The whole site switches language, including Arabic right-to-left.', fr: 'Tout le site change de langue, y compris l’arabe de droite à gauche.', ar: 'يتغير الموقع كله، بما في ذلك العربية من اليمين إلى اليسار.' },
     'settings.changePassword': { en: 'Change password', fr: 'Changer le mot de passe', ar: 'تغيير كلمة المرور' },
     'settings.currentPassword': { en: 'Current password', fr: 'Mot de passe actuel', ar: 'كلمة المرور الحالية' },
@@ -148,7 +154,7 @@
     'settings.passwordWrong': { en: 'Current password is wrong.', fr: 'Le mot de passe actuel est incorrect.', ar: 'كلمة المرور الحالية خاطئة.' },
     'settings.passwordMismatch': { en: 'The new passwords do not match.', fr: 'Les nouveaux mots de passe ne correspondent pas.', ar: 'كلمتا المرور الجديدتان غير متطابقتين.' },
     'settings.passwordWeak': { en: 'Use at least 8 characters.', fr: 'Utilisez au moins 8 caractères.', ar: 'استخدم 8 أحرف على الأقل.' },
-    'settings.data': { en: 'Your data', fr: 'Vos données', ar: 'بياناتك' },
+    'settings.data': { en: 'Local data', fr: 'Données locales', ar: 'بيانات محلية' },
     'settings.exportHelp': { en: 'Download every session as a CSV file.', fr: 'Téléchargez toutes les séances en CSV.', ar: 'نزّل كل الجلسات بصيغة CSV.' },
     'settings.localNote': { en: 'This is a local account: your password is salted and hashed in this browser, but there is no server behind it. Anyone with access to this device can still read your study data.', fr: 'Compte local : votre mot de passe est salé et haché dans ce navigateur, mais aucun serveur ne le protège. Toute personne ayant accès à cet appareil peut lire vos données.', ar: 'هذا حساب محلي: كلمة المرور تُملّح وتُشفّر في هذا المتصفح، لكن لا يوجد خادم خلفه. أي شخص يملك وصولاً إلى هذا الجهاز يمكنه قراءة بيانات دراستك.' },
     'settings.saved': { en: 'Saved.', fr: 'Enregistré.', ar: 'تم الحفظ.' },
@@ -160,7 +166,7 @@
     'today.subjects': { en: 'Subjects', fr: 'Matières', ar: 'المواد' },
     'today.notePh': { en: 'One line about the session…', fr: 'Une ligne sur la séance…', ar: 'سطر واحد عن الجلسة…' },
     'today.noteEditPh': { en: 'Edit your line for today…', fr: 'Modifiez votre ligne du jour…', ar: 'عدّل سطر اليوم…' },
-    'today.saved': { en: 'Saved at {time} — edit and save again', fr: 'Enregistré à {time} — modifiez et réenregistrez', ar: 'تم الحفظ في {time} — عدّل واحفظ مجدداً' },
+    'today.saved': { en: 'Saved at {time}. Save again to update today’s entry.', fr: 'Enregistré à {time}. Enregistrez à nouveau pour mettre à jour l’entrée du jour.', ar: 'حُفظ في {time}. احفظ مجدداً لتحديث مدخل اليوم.' },
     'today.todayWord': { en: 'today', fr: 'aujourd’hui', ar: 'اليوم' },
     'today.notLogged': { en: 'Not logged yet', fr: 'Pas encore enregistré', ar: 'لم يُسجّل بعد' },
 
@@ -225,6 +231,8 @@
     'task.any': { en: 'Any subject', fr: 'Toutes les matières', ar: 'أي مادة' },
     'task.empty': { en: 'No tasks yet. Add one topic to work through.', fr: 'Aucune tâche. Ajoutez un point à réviser.', ar: 'لا توجد مهام بعد. أضف موضوعاً للمراجعة.' },
     'task.count': { en: '{done} of {total} done', fr: '{done} sur {total} terminées', ar: '{done} من {total} منجزة' },
+    'task.added': { en: 'Task added.', fr: 'Tâche ajoutée.', ar: 'أُضيفت المهمة.' },
+    'task.removed': { en: 'Task removed.', fr: 'Tâche supprimée.', ar: 'حُذفت المهمة.' },
     'task.toggleAria': { en: 'Mark task done', fr: 'Marquer la tâche terminée', ar: 'تحديد المهمة كمنجزة' },
     'task.deleteAria': { en: 'Delete task', fr: 'Supprimer la tâche', ar: 'حذف المهمة' },
 
@@ -234,6 +242,8 @@
     'deadline.dateAria': { en: 'Deadline date', fr: 'Date de l’échéance', ar: 'تاريخ الموعد' },
     'deadline.empty': { en: 'No deadlines yet. Add an exam or assignment date.', fr: 'Aucune échéance. Ajoutez la date d’un examen ou devoir.', ar: 'لا توجد مواعيد بعد. أضف تاريخ امتحان أو واجب.' },
     'deadline.count': { en: '{count} upcoming', fr: '{count} à venir', ar: '{count} قادمة' },
+    'deadline.added': { en: 'Deadline added.', fr: 'Échéance ajoutée.', ar: 'أُضيف الموعد.' },
+    'deadline.removed': { en: 'Deadline removed.', fr: 'Échéance supprimée.', ar: 'حُذف الموعد.' },
     'deadline.today': { en: 'Today', fr: 'Aujourd’hui', ar: 'اليوم' },
     'deadline.tomorrow': { en: 'Tomorrow', fr: 'Demain', ar: 'غداً' },
     'deadline.days': { en: '{days} days', fr: '{days} jours', ar: '{days} يوماً' },
@@ -243,7 +253,7 @@
     'hist.title': { en: 'Recent sessions', fr: 'Séances récentes', ar: 'الجلسات الأخيرة' },
     'hist.filter': { en: 'Subject', fr: 'Matière', ar: 'المادة' },
     'hist.all': { en: 'All', fr: 'Toutes', ar: 'الكل' },
-    'hist.empty': { en: 'Nothing logged yet. Your first session will appear here.', fr: 'Rien encore enregistré. Votre première séance apparaîtra ici.', ar: 'لم يُسجّل شيء بعد. ستظهر أول جلسة هنا.' },
+    'hist.empty': { en: 'No sessions saved yet. Add your first one from the log page.', fr: 'Aucune séance enregistrée. Ajoutez la première depuis le journal.', ar: 'لا توجد جلسات محفوظة بعد. أضف أول جلسة من صفحة السجل.' },
     'hist.none': { en: 'No sessions with {subject}.', fr: 'Aucune séance en {subject}.', ar: 'لا توجد جلسات في {subject}.' },
     'hist.noNote': { en: 'No note', fr: 'Pas de note', ar: 'بدون ملاحظة' },
     'hist.colDate': { en: 'Date', fr: 'Date', ar: 'التاريخ' },

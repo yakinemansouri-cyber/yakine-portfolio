@@ -27,7 +27,7 @@
 
     ring.style.strokeDasharray = String(RING_CIRCUMFERENCE);
     ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
-    ring.style.stroke = progress >= 1 ? '#5eead4' : 'var(--accent)';
+    ring.style.stroke = progress >= 1 ? 'var(--ok)' : 'var(--accent)';
 
     const percent = $('goalPercent');
     if (percent) percent.textContent = Math.round(progress * 100) + '%';
@@ -118,9 +118,9 @@
     const slot = plotW / 6;
 
     const styles = getComputedStyle(document.documentElement);
-    const muted = styles.getPropertyValue('--muted').trim() || '#9aa3bb';
-    const accent = styles.getPropertyValue('--accent').trim() || '#9b8cff';
-    const line = styles.getPropertyValue('--line').trim() || 'rgba(244,242,237,.14)';
+    const muted = styles.getPropertyValue('--muted').trim() || '#667386';
+    const accent = styles.getPropertyValue('--accent').trim() || '#4a6fa5';
+    const line = styles.getPropertyValue('--line').trim() || 'rgba(27,43,69,.12)';
     const mono = styles.getPropertyValue('--mono').trim() || 'monospace';
 
     ctx.font = '10px ' + mono;
@@ -163,7 +163,7 @@
       ctx.arc(point.x, point.y, 6, 0, Math.PI * 2);
       ctx.fillStyle = point.colour;
       ctx.fill();
-      ctx.strokeStyle = '#0f1220';
+      ctx.strokeStyle = '#fffdf8';
       ctx.lineWidth = 2;
       ctx.stroke();
     });
@@ -192,7 +192,7 @@
 
     const total = Object.keys(totals).reduce((sum, key) => sum + totals[key], 0);
     if (!total) {
-      donut.style.background = 'rgba(244,242,237,.08)';
+      donut.style.background = 'var(--paper-2)';
       const totalEl = $('donutTotal');
       if (totalEl) totalEl.textContent = '0h';
       const empty = document.createElement('p');
@@ -345,6 +345,10 @@
     }).slice(0, limit);
 
     if (!keys.length) {
+      if (opts.table) {
+        renderHistoryTable(account, keys, box, filter);
+        return;
+      }
       const empty = document.createElement('p');
       empty.className = 'history-empty';
       empty.textContent = filter
@@ -355,7 +359,7 @@
     }
 
     if (opts.table) {
-      renderHistoryTable(account, keys, box);
+      renderHistoryTable(account, keys, box, filter);
       return;
     }
 
@@ -394,7 +398,7 @@
     });
   }
 
-  function renderHistoryTable(account, keys, box) {
+  function renderHistoryTable(account, keys, box, filter) {
     const wrap = document.createElement('div');
     wrap.className = 'table-wrap';
 
@@ -421,6 +425,17 @@
     thead.appendChild(headRow);
 
     const tbody = document.createElement('tbody');
+    if (!keys.length) {
+      const row = document.createElement('tr');
+      row.className = 'session-empty';
+      const cell = document.createElement('td');
+      cell.colSpan = 5;
+      cell.textContent = filter
+        ? F.t('hist.none', { subject: F.subjectLabel(filter) })
+        : F.t('hist.empty');
+      row.appendChild(cell);
+      tbody.appendChild(row);
+    }
     keys.forEach(key => {
       const entry = account.entries[key];
       const date = F.parseKey(key);

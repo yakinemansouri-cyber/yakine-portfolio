@@ -33,32 +33,26 @@
     <main id="top">
       <section class="auth" id="auth">
         <p class="tag eyebrow" data-i18n="hero.tag">A private study log</p>
-        <h1><span class="line" data-i18n="hero.line1">Log the work.</span><br /><span class="accent" data-i18n="hero.line2">See the line.</span></h1>
-        <p class="lede" data-i18n="hero.lede">A quiet place to record study sessions, keep a streak and watch the hours add up. Nothing is shared.</p>
+        <h1><span class="line" data-i18n="hero.line1">Study hours, recorded.</span><br /><span class="accent" data-i18n="hero.line2">Your week, at a glance.</span></h1>
+        <p class="lede" data-i18n="hero.lede">Record each session, keep your streak and see where the hours went. Everything stays in this browser.</p>
 
         <div class="card-stage">
           <form class="auth-card" id="authForm" novalidate>
-            <div class="card-top">
-              <span id="cardKind">FOCUSLINE / MEMBER ACCESS</span>
-              <span class="serial">FL—027</span>
-            </div>
-            <div class="stripe" aria-hidden="true"></div>
-            <div class="card-body">
-              <div class="chip" aria-hidden="true">Y</div>
-              <div class="fields">
-                <label>
-                  <span data-i18n="auth.email">Email</span>
-                  <input id="email" type="email" autocomplete="email" data-i18n-placeholder="auth.emailPh" placeholder="you@example.com" required />
-                </label>
-                <label>
-                  <span><span data-i18n="auth.password">Password</span> <button class="show" id="showPassword" type="button" data-i18n="auth.show">Show</button></span>
-                  <input id="password" type="password" autocomplete="current-password" data-i18n-placeholder="auth.passwordPh" placeholder="At least 8 characters" required />
-                </label>
-                <label id="confirmWrap" hidden>
-                  <span data-i18n="auth.confirm">Confirm password</span>
-                  <input id="passwordConfirm" type="password" autocomplete="new-password" data-i18n-placeholder="auth.confirmPh" placeholder="Repeat your password" />
-                </label>
-              </div>
+            <h2 class="auth-title" id="authTitle">Welcome back</h2>
+            <p class="auth-sub" id="authSub">Sign in to your study log.</p>
+            <div class="fields">
+              <label>
+                <span data-i18n="auth.email">Email</span>
+                <input id="email" type="email" autocomplete="email" data-i18n-placeholder="auth.emailPh" placeholder="you@example.com" required />
+              </label>
+              <label>
+                <span><span data-i18n="auth.password">Password</span> <button class="show" id="showPassword" type="button" data-i18n="auth.show">Show</button></span>
+                <input id="password" type="password" autocomplete="current-password" data-i18n-placeholder="auth.passwordPh" placeholder="At least 8 characters" required />
+              </label>
+              <label id="confirmWrap" hidden>
+                <span data-i18n="auth.confirm">Confirm password</span>
+                <input id="passwordConfirm" type="password" autocomplete="new-password" data-i18n-placeholder="auth.confirmPh" placeholder="Repeat your password" />
+              </label>
             </div>
             <p class="password-hint" id="passwordHint" data-i18n="auth.passwordHint" hidden>Use at least 8 characters. Longer is better.</p>
             <label class="remember">

@@ -24,7 +24,8 @@
   const toggle = $('toggleMode');
   const showButton = $('showPassword');
   const hint = $('passwordHint');
-  const cardKind = $('cardKind');
+  const authTitle = $('authTitle');
+  const authSub = $('authSub');
   const authCard = document.querySelector('.auth-card');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -53,7 +54,8 @@
     document.title = F.t(mode === 'login' ? 'meta.title.login' : 'meta.title.register');
     submitLabel.textContent = F.t(mode === 'login' ? 'auth.enter' : 'auth.create');
     toggle.textContent = F.t(mode === 'login' ? 'auth.toggleLogin' : 'auth.toggleRegister');
-    cardKind.textContent = F.t(mode === 'login' ? 'auth.cardLogin' : 'auth.cardRegister');
+    authTitle.textContent = F.t(mode === 'login' ? 'auth.titleLogin' : 'auth.titleRegister');
+    authSub.textContent = F.t(mode === 'login' ? 'auth.subLogin' : 'auth.subRegister');
     confirmWrap.hidden = mode !== 'register';
     confirmInput.required = mode === 'register';
     hint.hidden = mode !== 'register';
@@ -65,8 +67,6 @@
 
     if (keepReason && bootReason) showReason();
     else showInfo(F.t(mode === 'login' ? 'auth.noteLogin' : 'auth.noteRegister'));
-
-    if (authCard) authCard.classList.remove('accepted');
   }
 
   toggle.addEventListener('click', () => {
@@ -84,18 +84,11 @@
     showButton.textContent = F.t(reveal ? 'auth.hide' : 'auth.show');
   });
 
-  if (!reduced && authCard) {
-    authCard.addEventListener('pointermove', event => {
-      const rect = authCard.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      authCard.style.setProperty('--ry', (x * 12).toFixed(2) + 'deg');
-      authCard.style.setProperty('--rx', (-y * 9).toFixed(2) + 'deg');
-    });
-    authCard.addEventListener('pointerleave', () => {
-      authCard.style.setProperty('--rx', '0deg');
-      authCard.style.setProperty('--ry', '0deg');
-    });
+  if (!reduced && window.matchMedia('(hover: hover)').matches) {
+    // Keep keyboard focus obvious; no decorative motion needed.
+    authCard.addEventListener('pointerdown', () => authCard.classList.add('is-pressed'));
+    authCard.addEventListener('pointerup', () => authCard.classList.remove('is-pressed'));
+    authCard.addEventListener('pointerleave', () => authCard.classList.remove('is-pressed'));
   }
 
   function nextTarget() {
@@ -104,13 +97,7 @@
   }
 
   function finish() {
-    const go = () => window.location.replace(nextTarget());
-    if (reduced || !authCard) {
-      go();
-      return;
-    }
-    authCard.classList.add('accepted');
-    window.setTimeout(go, 420);
+    window.location.replace(nextTarget());
   }
 
   form.addEventListener('submit', async event => {

@@ -15,9 +15,14 @@
 
   function paintGreeting() {
     const hello = $('hello');
-    if (hello) {
-      hello.textContent = F.t('hello') + ', ' + (account.email.split('@')[0] || F.t('hello.friend'));
-    }
+    if (!hello) return;
+    const raw = (account.email.split('@')[0] || '').replace(/[._-]+/g, ' ').trim();
+    const name = raw
+      ? raw.split(/\s+/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')
+      : F.t('hello.friend');
+    const hour = new Date().getHours();
+    const key = hour < 12 ? 'welcome.morning' : hour < 18 ? 'welcome.afternoon' : 'welcome.evening';
+    hello.textContent = F.t(key, { name: name });
   }
 
   function paint() {
@@ -45,6 +50,7 @@
       $('taskTitle').value = '';
       F.persistAccount(account);
       W.renderTasks(account);
+      F.toast(F.t('task.added'));
       $('taskTitle').focus();
     });
   }
@@ -67,6 +73,7 @@
       account.tasks = (account.tasks || []).filter(task => task && task.id !== button.dataset.removeTask);
       F.persistAccount(account);
       W.renderTasks(account);
+      F.toast(F.t('task.removed'));
     });
   }
 
@@ -88,6 +95,7 @@
       $('deadlineDate').value = '';
       F.persistAccount(account);
       W.renderDeadlines(account);
+      F.toast(F.t('deadline.added'));
       $('deadlineTitle').focus();
     });
   }
@@ -100,6 +108,7 @@
       account.deadlines = (account.deadlines || []).filter(item => item && item.id !== button.dataset.removeDeadline);
       F.persistAccount(account);
       W.renderDeadlines(account);
+      F.toast(F.t('deadline.removed'));
     });
   }
 })();
