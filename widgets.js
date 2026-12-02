@@ -266,52 +266,6 @@
     }
   }
 
-  function renderBadges(account) {
-    const box = $('badges');
-    if (!box) return;
-    box.replaceChildren();
-
-    const streak = F.currentStreak(account);
-    const weekMinutes = F.weekEntries(account)
-      .reduce((sum, entry) => sum + (Number(entry.minutes) || 0), 0);
-    const tried = {};
-    Object.keys(account.entries || {}).forEach(key => {
-      (account.entries[key].subjects || []).forEach(subject => { tried[subject] = true; });
-    });
-
-    const list = [
-      { icon: '🔥', name: F.t('badge.streak.name'), desc: F.t('badge.streak.desc'), earned: streak >= 7 },
-      { icon: '⏱️', name: F.t('badge.week.name'), desc: F.t('badge.week.desc'), earned: weekMinutes >= 600 },
-      { icon: '🎯', name: F.t('badge.subjects.name'), desc: F.t('badge.subjects.desc'), earned: Object.keys(tried).length >= 5 }
-    ];
-
-    list.forEach(item => {
-      const badge = document.createElement('div');
-      badge.className = 'badge ' + (item.earned ? 'earned' : 'locked');
-
-      const icon = document.createElement('div');
-      icon.className = 'badge-icon';
-      icon.textContent = item.icon;
-
-      const copy = document.createElement('div');
-      copy.className = 'badge-copy';
-      const name = document.createElement('strong');
-      name.textContent = item.name;
-      const desc = document.createElement('span');
-      desc.textContent = item.earned ? F.t('badge.unlocked') : item.desc;
-      copy.append(name, desc);
-
-      badge.append(icon, copy);
-      box.appendChild(badge);
-    });
-
-    const count = $('badgeCount');
-    if (count) {
-      const earned = list.filter(item => item.earned).length;
-      count.textContent = earned + ' / ' + list.length + ' ' + F.t('badge.count');
-    }
-  }
-
   function buildHistoryFilter() {
     const select = $('historyFilter');
     if (!select) return;
@@ -630,7 +584,6 @@
     drawChart(account);
     renderBreakdown(account);
     renderHeatmap(account);
-    renderBadges(account);
     buildTaskSubjectOptions();
     renderTasks(account);
     renderDeadlines(account);
@@ -645,7 +598,6 @@
     drawChart: drawChart,
     renderBreakdown: renderBreakdown,
     renderHeatmap: renderHeatmap,
-    renderBadges: renderBadges,
     renderTasks: renderTasks,
     renderDeadlines: renderDeadlines,
     buildTaskSubjectOptions: buildTaskSubjectOptions,

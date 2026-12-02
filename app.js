@@ -154,9 +154,7 @@
     'settings.passwordWrong': { en: 'Current password is wrong.', fr: 'Le mot de passe actuel est incorrect.', ar: 'كلمة المرور الحالية خاطئة.' },
     'settings.passwordMismatch': { en: 'The new passwords do not match.', fr: 'Les nouveaux mots de passe ne correspondent pas.', ar: 'كلمتا المرور الجديدتان غير متطابقتين.' },
     'settings.passwordWeak': { en: 'Use at least 8 characters.', fr: 'Utilisez au moins 8 caractères.', ar: 'استخدم 8 أحرف على الأقل.' },
-    'settings.data': { en: 'Local data', fr: 'Données locales', ar: 'بيانات محلية' },
     'settings.exportHelp': { en: 'Download every session as a CSV file.', fr: 'Téléchargez toutes les séances en CSV.', ar: 'نزّل كل الجلسات بصيغة CSV.' },
-    'settings.localNote': { en: 'This is a local account: your password is salted and hashed in this browser, but there is no server behind it. Anyone with access to this device can still read your study data.', fr: 'Compte local : votre mot de passe est salé et haché dans ce navigateur, mais aucun serveur ne le protège. Toute personne ayant accès à cet appareil peut lire vos données.', ar: 'هذا حساب محلي: كلمة المرور تُملّح وتُشفّر في هذا المتصفح، لكن لا يوجد خادم خلفه. أي شخص يملك وصولاً إلى هذا الجهاز يمكنه قراءة بيانات دراستك.' },
     'settings.saved': { en: 'Saved.', fr: 'Enregistré.', ar: 'تم الحفظ.' },
 
     'today.title': { en: 'Today’s session', fr: 'Séance du jour', ar: 'جلسة اليوم' },
@@ -213,16 +211,6 @@
     'heat.more': { en: 'more', fr: 'plus', ar: 'أكثر' },
     'heat.active': { en: 'active', fr: 'actifs', ar: 'نشط' },
     'heat.aria': { en: 'Study activity over the last 30 days', fr: 'Activité d’étude sur les 30 derniers jours', ar: 'نشاط الدراسة خلال آخر 30 يوماً' },
-
-    'badge.title': { en: 'Badges', fr: 'Badges', ar: 'الشارات' },
-    'badge.count': { en: 'unlocked', fr: 'débloqués', ar: 'مفتوحة' },
-    'badge.unlocked': { en: 'Unlocked', fr: 'Débloqué', ar: 'مفتوحة' },
-    'badge.streak.name': { en: '7-day streak', fr: 'Série de 7 jours', ar: 'سلسلة 7 أيام' },
-    'badge.streak.desc': { en: 'Study seven days in a row', fr: 'Étudiez sept jours d’affilée', ar: 'ادرس سبعة أيام متتالية' },
-    'badge.week.name': { en: '10h week', fr: 'Semaine de 10 h', ar: 'أسبوع 10 ساعات' },
-    'badge.week.desc': { en: 'Log ten hours in one week', fr: 'Enregistrez dix heures en une semaine', ar: 'سجّل عشر ساعات في أسبوع' },
-    'badge.subjects.name': { en: '5 subjects', fr: '5 matières', ar: '5 مواد' },
-    'badge.subjects.desc': { en: 'Try five different subjects', fr: 'Essayez cinq matières différentes', ar: 'جرّب خمس مواد مختلفة' },
 
     'task.title': { en: 'Study plan', fr: 'Plan d’étude', ar: 'خطة الدراسة' },
     'task.add': { en: 'Add task', fr: 'Ajouter', ar: 'إضافة مهمة' },
