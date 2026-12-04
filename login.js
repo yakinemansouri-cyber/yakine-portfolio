@@ -17,7 +17,6 @@
   const passwordInput = $('password');
   const confirmInput = $('passwordConfirm');
   const confirmWrap = $('confirmWrap');
-  const rememberInput = $('remember');
   const note = $('authNote');
   const submit = $('authSubmit');
   const submitLabel = $('authSubmitLabel');
@@ -156,7 +155,7 @@
         F.clearFailures(email);
       }
 
-      F.startSession(email, Boolean(rememberInput.checked));
+      F.startSession(email, false);
       passwordInput.value = '';
       confirmInput.value = '';
       finish();

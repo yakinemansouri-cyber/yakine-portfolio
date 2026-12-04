@@ -1,4 +1,4 @@
-/* focusline. — settings page: account, goal, language and password. */
+/* focusline. — settings page: account, goal, language, theme. */
 
 (function () {
   'use strict';
@@ -14,10 +14,6 @@
   const goalForm = $('goalForm');
   const goalInput = $('weekGoal');
   const goalNote = $('goalNote');
-  const passwordForm = $('passwordForm');
-  const passwordNote = $('passwordNote');
-  const passwordSubmit = $('savePassword');
-  let passwordBusy = false;
 
   const emailEl = $('accountEmail');
   const sinceEl = $('accountSince');
@@ -48,8 +44,6 @@
   document.addEventListener('focusline:lang', () => {
     renderAccount();
     setNote(goalNote, '');
-    setNote(passwordNote, '');
-    if (!passwordBusy && passwordSubmit) passwordSubmit.textContent = F.t('settings.savePassword');
   });
 
   if (goalForm) {
@@ -77,56 +71,6 @@
     themeBox.addEventListener('click', event => {
       const button = event.target.closest('[data-set-theme]');
       if (button) F.setTheme(button.dataset.setTheme);
-    });
-  }
-
-  if (passwordForm) {
-    passwordForm.addEventListener('submit', async event => {
-      event.preventDefault();
-      if (passwordBusy) return;
-
-      const currentInput = $('currentPassword');
-      const newInput = $('newPassword');
-      const confirmInput = $('confirmPassword');
-      const current = currentInput.value;
-      const next = newInput.value;
-      const confirm = confirmInput.value;
-
-      if (next.length < 8) {
-        setNote(passwordNote, F.t('settings.passwordWeak'), 'error');
-        return;
-      }
-      if (next !== confirm) {
-        setNote(passwordNote, F.t('settings.passwordMismatch'), 'error');
-        return;
-      }
-
-      passwordBusy = true;
-      if (passwordSubmit) {
-        passwordSubmit.disabled = true;
-        passwordSubmit.textContent = F.t('auth.working');
-      }
-      setNote(passwordNote, '');
-
-      try {
-        const ok = await F.verifyPassword(account, current);
-        if (!ok) {
-          setNote(passwordNote, F.t('settings.passwordWrong'), 'error');
-          return;
-        }
-        await F.setPassword(account, next);
-        passwordForm.reset();
-        setNote(passwordNote, F.t('settings.passwordChanged'), 'ok');
-        F.toast(F.t('settings.passwordChanged'));
-      } catch (error) {
-        setNote(passwordNote, F.t('auth.errUnsupported'), 'error');
-      } finally {
-        passwordBusy = false;
-        if (passwordSubmit) {
-          passwordSubmit.disabled = false;
-          passwordSubmit.textContent = F.t('settings.savePassword');
-        }
-      }
     });
   }
 })();
