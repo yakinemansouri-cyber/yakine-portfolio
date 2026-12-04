@@ -13,7 +13,6 @@
   const account = boot.account;
   const minutesInput = $('minutes');
   const noteInput = $('note');
-  const savedLabel = $('todayLabel');
 
   const params = new URLSearchParams(window.location.search);
   const dateParam = params.get('date') || '';
@@ -96,19 +95,6 @@
     if (index === -1) chosenSubjects.push(name);
     else chosenSubjects.splice(index, 1);
     updateSubjectButtons();
-  }
-
-  function savedText() {
-    if (!savedLabel) return;
-    if (!todayEntry) {
-      savedLabel.textContent = F.t('today.notLogged');
-      return;
-    }
-    const time = F.savedTime(todayEntry.savedAt) || F.t('today.todayWord');
-    const isToday = editingKey === F.dateKey(new Date());
-    savedLabel.textContent = isToday
-      ? F.t('today.saved', { time: time })
-      : F.t('log.savedEntry', { time: time });
   }
 
   function updateEditingUI() {
@@ -214,10 +200,9 @@
       account.entries = account.entries || {};
       account.entries[editingKey] = todayEntry;
       F.persistAccount(account);
-      savedText();
       updateNotePlaceholder();
       renderGlance();
-      F.toast(editing ? F.t('hist.updated') : F.t('today.saved', { time: F.savedTime(todayEntry.savedAt) }));
+      F.toast(editing ? F.t('hist.updated') : F.t('settings.saved'));
     });
   }
 
@@ -259,7 +244,6 @@
     buildPickers();
     selectLevel(chosenLevel);
     updateSubjectButtons();
-    savedText();
     updateNotePlaceholder();
     updateEditingUI();
     renderGlance();
