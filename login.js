@@ -23,6 +23,7 @@
   const prenomInput = $('prenom');
   const ageInput = $('age');
   const villeInput = $('ville');
+  const specialiteInput = $('specialite');
   const genreInputs = Array.from(document.querySelectorAll('input[name="genre"]'));
 
   function paintGenre() {
@@ -77,6 +78,7 @@
     prenomInput.required = mode === 'register';
     ageInput.required = mode === 'register';
     villeInput.required = mode === 'register';
+    specialiteInput.required = mode === 'register';
     hint.hidden = mode !== 'register';
     passwordInput.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
     confirmInput.autocomplete = 'new-password';
@@ -140,13 +142,14 @@
       const prenom = prenomInput.value.trim();
       const age = Number(ageInput.value);
       const ville = villeInput.value;
+      const specialite = specialiteInput.value.trim();
       const genreInput = genreInputs.find(input => input.checked);
 
-      if (!nom || !prenom || !Number.isInteger(age) || age < 5 || age > 120 || !ville || !genreInput) {
+      if (!nom || !prenom || !Number.isInteger(age) || age < 5 || age > 120 || !ville || !specialite || !genreInput) {
         showError(F.t('auth.errProfile'));
         return;
       }
-      profile = { nom: nom, prenom: prenom, age: age, ville: ville, genre: genreInput.value };
+      profile = { nom: nom, prenom: prenom, age: age, ville: ville, specialite: specialite, genre: genreInput.value };
       if (password.length < 8) {
         showError(F.t('auth.errWeak'));
         return;
@@ -201,7 +204,7 @@
     }
   });
 
-  [nomInput, prenomInput, ageInput, villeInput, emailInput, passwordInput, confirmInput].forEach(input => {
+  [nomInput, prenomInput, ageInput, villeInput, specialiteInput, emailInput, passwordInput, confirmInput].forEach(input => {
     input.addEventListener('input', () => {
       if (!note.classList.contains('error')) return;
       showInfo(F.t(mode === 'login' ? 'auth.noteLogin' : 'auth.noteRegister'));

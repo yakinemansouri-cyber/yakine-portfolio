@@ -18,6 +18,7 @@
   const emailEl = $('accountEmail');
   const nameEl = $('accountName');
   const cityEl = $('accountCity');
+  const specialtyEl = $('accountSpecialty');
   const sinceEl = $('accountSince');
   const expiresEl = $('sessionExpires');
 
@@ -34,6 +35,7 @@
     if (nameEl) nameEl.textContent = fullName || '—';
     if (emailEl) emailEl.textContent = account.email;
     if (cityEl) cityEl.textContent = account.city || '—';
+    if (specialtyEl) specialtyEl.textContent = account.specialty || '—';
     if (sinceEl) sinceEl.textContent = account.createdAt ? F.formatDate(account.createdAt) : '—';
     if (expiresEl) expiresEl.textContent = session ? F.formatDate(new Date(session.expiresAt), true) : '—';
     if (goalInput) goalInput.value = String(account.goalHours);
