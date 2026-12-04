@@ -167,6 +167,34 @@ h1 .accent { color: var(--accent); }
 .auth-card button[type="submit"] { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 20px; }
 .auth-card button[type="submit"] span { color: inherit; }
 .auth-card button[type="submit"]:hover, #saveEntry:hover { background: var(--accent); }
+.profile-fields { display: grid; gap: 16px; }
+.field-pair { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 12px; }
+.auth-card select {
+  width: 100%; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--field); color: var(--ink); outline: none;
+  padding: 11px 13px; transition: border-color .2s, box-shadow .2s;
+}
+.auth-card select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.genre-field { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+.genre-field legend { padding: 0; font-family: var(--sans); font-size: .66rem; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+.radio-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.auth-card label.radio {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 10px 15px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--field); cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.auth-card label.radio:hover { border-color: var(--accent); }
+.auth-card label.radio.selected { border-color: var(--accent); background: var(--accent-soft); }
+.auth-card label.radio:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.auth-card label.radio input {
+  width: 18px; height: 18px; flex: none; margin: 0; padding: 0;
+  accent-color: var(--accent);
+}
+.auth-card label.radio span {
+  display: inline; font-size: .82rem; letter-spacing: 0;
+  text-transform: none; color: var(--ink);
+}
 .auth-note { font-size: .78rem; color: var(--muted); min-height: 1.2em; }
 .auth-note.error { color: var(--danger); }
 .link { align-self: flex-start; margin-top: 18px; border: 0; background: transparent; color: var(--accent); font-size: .84rem; font-weight: 600; padding: 6px 0; }
@@ -179,6 +207,7 @@ h1 .accent { color: var(--accent); }
     column-gap: 0;
   }
   .auth > .card-stage { max-width: 480px; margin-top: 30px; }
+  .field-pair { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---------- App ---------- */

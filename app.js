@@ -69,6 +69,15 @@
 
     'auth.email': { en: 'Email', fr: 'E-mail', ar: 'البريد الإلكتروني' },
     'auth.emailPh': { en: 'you@example.com', fr: 'vous@exemple.com', ar: 'vous@exemple.com' },
+    'auth.nom': { en: 'Last name', fr: 'Nom', ar: 'اللقب' },
+    'auth.nomPh': { en: 'Your last name', fr: 'Votre nom', ar: 'لقبك' },
+    'auth.prenom': { en: 'Student’s first name', fr: 'Prénom de l’étudiant', ar: 'الاسم الأول للطالب' },
+    'auth.prenomPh': { en: 'Your first name', fr: 'Votre prénom', ar: 'اسمك الأول' },
+    'auth.age': { en: 'Age', fr: 'Âge', ar: 'العمر' },
+    'auth.ville': { en: 'City', fr: 'Ville', ar: 'المدينة' },
+    'auth.genre': { en: 'Gender', fr: 'Genre', ar: 'الجنس' },
+    'auth.homme': { en: 'Male', fr: 'Homme', ar: 'ذكر' },
+    'auth.femme': { en: 'Female', fr: 'Femme', ar: 'أنثى' },
     'auth.password': { en: 'Password', fr: 'Mot de passe', ar: 'كلمة المرور' },
     'auth.confirm': { en: 'Confirm password', fr: 'Confirmer le mot de passe', ar: 'تأكيد كلمة المرور' },
     'auth.confirmPh': { en: 'Repeat your password', fr: 'Répétez votre mot de passe', ar: 'أعد كلمة المرور' },
@@ -77,16 +86,16 @@
     'auth.passwordPh': { en: 'At least 8 characters', fr: 'Au moins 8 caractères', ar: '8 أحرف على الأقل' },
     'auth.passwordHint': { en: 'Use at least 8 characters. Longer is better.', fr: 'Utilisez au moins 8 caractères. Plus long, c’est mieux.', ar: 'استخدم 8 أحرف على الأقل. الأطول أفضل.' },
     'auth.enter': { en: 'Enter', fr: 'Entrer', ar: 'دخول' },
-    'auth.create': { en: 'Create log', fr: 'Créer un journal', ar: 'إنشاء سجل' },
+    'auth.create': { en: 'Sign up', fr: 'S’inscrire', ar: 'إنشاء حساب' },
     'auth.noteLogin': { en: 'Already have a log? Enter your email and password.', fr: 'Vous avez déjà un journal ? Saisissez votre e-mail et mot de passe.', ar: 'لديك سجل بالفعل؟ أدخل بريدك وكلمة المرور.' },
     'auth.noteRegister': { en: 'Choose an email and a password of at least 8 characters.', fr: 'Choisissez un e-mail et un mot de passe d’au moins 8 caractères.', ar: 'اختر بريداً وكلمة مرور من 8 أحرف على الأقل.' },
     'auth.cardLogin': { en: 'FOCUSLINE / MEMBER ACCESS', fr: 'FOCUSLINE / ACCÈS MEMBRE', ar: 'فوكاس لاين / دخول العضو' },
     'auth.cardRegister': { en: 'FOCUSLINE / NEW MEMBER', fr: 'FOCUSLINE / NOUVEAU MEMBRE', ar: 'فوكاس لاين / عضو جديد' },
     'auth.titleLogin': { en: 'Welcome back', fr: 'Bon retour', ar: 'مرحباً بعودتك' },
     'auth.subLogin': { en: 'Sign in to your study log.', fr: 'Connectez-vous à votre journal d’étude.', ar: 'سجّل الدخول إلى سجل دراستك.' },
-    'auth.titleRegister': { en: 'Start a new log', fr: 'Commencer un journal', ar: 'ابدأ سجلاً جديداً' },
-    'auth.subRegister': { en: 'One account for this browser only.', fr: 'Un compte pour ce navigateur uniquement.', ar: 'حساب واحد لهذا المتصفح فقط.' },
-    'auth.toggleLogin': { en: 'New here? Create a log', fr: 'Nouveau ici ? Créer un journal', ar: 'جديد هنا؟ أنشئ سجلاً' },
+    'auth.titleRegister': { en: 'Sign up', fr: 'Inscription', ar: 'إنشاء حساب' },
+    'auth.subRegister': { en: 'Create your student profile for this browser.', fr: 'Créez votre profil étudiant pour ce navigateur.', ar: 'أنشئ ملفك الطلابي لهذا المتصفح.' },
+    'auth.toggleLogin': { en: 'New here? Sign up', fr: 'Nouveau ici ? S’inscrire', ar: 'جديد هنا؟ أنشئ حساباً' },
     'auth.toggleRegister': { en: 'Already have a log? Enter', fr: 'Déjà un journal ? Entrer', ar: 'لديك سجل؟ ادخل' },
     'auth.noRecovery': { en: 'There is no password reset: this log lives only in this browser.', fr: 'Aucune réinitialisation : ce journal existe uniquement dans ce navigateur.', ar: 'لا توجد إعادة تعيين لكلمة المرور: هذا السجل موجود في هذا المتصفح فقط.' },
     'auth.loggedOut': { en: 'Logged out. Enter your email and password.', fr: 'Déconnecté. Saisissez votre e-mail et votre mot de passe.', ar: 'تم تسجيل الخروج. أدخل بريدك وكلمة المرور.' },
@@ -94,6 +103,7 @@
     'auth.required': { en: 'Sign in to continue.', fr: 'Connectez-vous pour continuer.', ar: 'سجّل الدخول للمتابعة.' },
     'auth.working': { en: 'Working…', fr: 'Traitement…', ar: 'جارٍ العمل…' },
     'auth.errInvalid': { en: 'Enter a valid email and password.', fr: 'Saisissez un e-mail valide et un mot de passe.', ar: 'أدخل بريداً صحيحاً وكلمة مرور.' },
+    'auth.errProfile': { en: 'Complete your name, age, city and gender.', fr: 'Complétez votre nom, âge, ville et genre.', ar: 'أكمل اسمك وعمرك ومدينتك وجنسك.' },
     'auth.errWeak': { en: 'Use a password of at least 8 characters.', fr: 'Utilisez un mot de passe d’au moins 8 caractères.', ar: 'استخدم كلمة مرور من 8 أحرف على الأقل.' },
     'auth.errMismatch': { en: 'The passwords do not match.', fr: 'Les mots de passe ne correspondent pas.', ar: 'كلمتا المرور غير متطابقتين.' },
     'auth.errTaken': { en: 'That email already has a log. Enter instead.', fr: 'Cet e-mail possède déjà un journal. Connectez-vous plutôt.', ar: 'هذا البريد لديه سجل بالفعل. سجّل الدخول بدلاً من ذلك.' },
@@ -138,6 +148,8 @@
     'settings.lede': { en: 'Account, goal and language — all stored in this browser.', fr: 'Compte, objectif et langue — tout est stocké dans ce navigateur.', ar: 'الحساب والهدف واللغة — كلها محفوظة في هذا المتصفح.' },
     'settings.account': { en: 'Account', fr: 'Compte', ar: 'الحساب' },
     'settings.email': { en: 'Email', fr: 'E-mail', ar: 'البريد الإلكتروني' },
+    'settings.name': { en: 'Name', fr: 'Nom', ar: 'الاسم' },
+    'settings.city': { en: 'City', fr: 'Ville', ar: 'المدينة' },
     'settings.emailHelp': { en: 'Your login name', fr: 'Votre identifiant', ar: 'اسم تسجيل الدخول' },
     'settings.member': { en: 'Member since', fr: 'Membre depuis', ar: 'عضو منذ' },
     'settings.session': { en: 'Session expires', fr: 'La session expire', ar: 'تنتهي الجلسة' },
@@ -435,11 +447,17 @@
     persistAccount(account);
   }
 
-  async function createAccount(email, password) {
+  async function createAccount(email, password, profile) {
     const credential = await createCredential(password);
     const now = new Date().toISOString();
+    const person = profile && typeof profile === 'object' ? profile : {};
     const account = {
       email: email,
+      firstName: String(person.prenom || '').trim(),
+      lastName: String(person.nom || '').trim(),
+      age: Number.isFinite(Number(person.age)) ? Number(person.age) : null,
+      city: String(person.ville || '').trim(),
+      genre: person.genre === 'femme' ? 'femme' : person.genre === 'homme' ? 'homme' : '',
       passwordHash: credential.hash,
       salt: credential.salt,
       iterations: credential.iterations,

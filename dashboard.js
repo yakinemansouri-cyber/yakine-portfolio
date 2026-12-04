@@ -16,10 +16,14 @@
   function paintGreeting() {
     const hello = $('hello');
     if (!hello) return;
+    const first = String(account.firstName || '').trim();
     const raw = (account.email.split('@')[0] || '').replace(/[._-]+/g, ' ').trim();
-    const name = raw
+    const fallback = raw
       ? raw.split(/\s+/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')
       : F.t('hello.friend');
+    const name = first
+      ? first.charAt(0).toUpperCase() + first.slice(1)
+      : fallback;
     const hour = new Date().getHours();
     const key = hour < 12 ? 'welcome.morning' : hour < 18 ? 'welcome.afternoon' : 'welcome.evening';
     hello.textContent = F.t(key, { name: name });

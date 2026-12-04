@@ -52,10 +52,68 @@
             <h2 class="auth-title" id="authTitle">Welcome back</h2>
             <p class="auth-sub" id="authSub">Sign in to your study log.</p>
             <div class="fields">
+              <div class="profile-fields" id="profileFields" hidden>
+                <label>
+                  <span data-i18n="auth.nom">Nom</span>
+                  <input id="nom" type="text" autocomplete="family-name" data-i18n-placeholder="auth.nomPh" placeholder="Votre nom" />
+                </label>
+                <label>
+                  <span data-i18n="auth.prenom">Prénom de l’étudiant</span>
+                  <input id="prenom" type="text" autocomplete="given-name" data-i18n-placeholder="auth.prenomPh" placeholder="Votre prénom" />
+                </label>
+                <div class="field-pair">
+                  <label>
+                    <span data-i18n="auth.age">Âge</span>
+                    <input id="age" type="number" min="5" max="120" inputmode="numeric" placeholder="18" />
+                  </label>
+                  <label>
+                    <span data-i18n="auth.ville">Ville</span>
+                    <select id="ville">
+                      <option value="Sousse" selected>Sousse</option>
+                      <option value="Tunis">Tunis</option>
+                      <option value="Ariana">Ariana</option>
+                      <option value="Ben Arous">Ben Arous</option>
+                      <option value="Manouba">Manouba</option>
+                      <option value="Nabeul">Nabeul</option>
+                      <option value="Bizerte">Bizerte</option>
+                      <option value="Béja">Béja</option>
+                      <option value="Jendouba">Jendouba</option>
+                      <option value="Le Kef">Le Kef</option>
+                      <option value="Siliana">Siliana</option>
+                      <option value="Zaghouan">Zaghouan</option>
+                      <option value="Kairouan">Kairouan</option>
+                      <option value="Kasserine">Kasserine</option>
+                      <option value="Sidi Bouzid">Sidi Bouzid</option>
+                      <option value="Sfax">Sfax</option>
+                      <option value="Mahdia">Mahdia</option>
+                      <option value="Monastir">Monastir</option>
+                      <option value="Gabès">Gabès</option>
+                      <option value="Médenine">Médenine</option>
+                      <option value="Tataouine">Tataouine</option>
+                      <option value="Gafsa">Gafsa</option>
+                      <option value="Tozeur">Tozeur</option>
+                      <option value="Kébili">Kébili</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
               <label>
                 <span data-i18n="auth.email">Email</span>
                 <input id="email" type="email" autocomplete="email" data-i18n-placeholder="auth.emailPh" placeholder="you@example.com" required />
               </label>
+              <fieldset class="genre-field" id="genreField" hidden>
+                <legend data-i18n="auth.genre">Genre</legend>
+                <div class="radio-row">
+                  <label class="radio">
+                    <input type="radio" name="genre" value="homme" />
+                    <span data-i18n="auth.homme">Homme</span>
+                  </label>
+                  <label class="radio">
+                    <input type="radio" name="genre" value="femme" />
+                    <span data-i18n="auth.femme">Femme</span>
+                  </label>
+                </div>
+              </fieldset>
               <label>
                 <span><span data-i18n="auth.password">Password</span> <button class="show" id="showPassword" type="button" data-i18n="auth.show">Show</button></span>
                 <input id="password" type="password" autocomplete="current-password" data-i18n-placeholder="auth.passwordPh" placeholder="At least 8 characters" required />

@@ -16,6 +16,8 @@
   const goalNote = $('goalNote');
 
   const emailEl = $('accountEmail');
+  const nameEl = $('accountName');
+  const cityEl = $('accountCity');
   const sinceEl = $('accountSince');
   const expiresEl = $('sessionExpires');
 
@@ -28,7 +30,10 @@
 
   function renderAccount() {
     const session = F.getSession();
+    const fullName = [account.firstName, account.lastName].filter(Boolean).join(' ').trim();
+    if (nameEl) nameEl.textContent = fullName || '—';
     if (emailEl) emailEl.textContent = account.email;
+    if (cityEl) cityEl.textContent = account.city || '—';
     if (sinceEl) sinceEl.textContent = account.createdAt ? F.formatDate(account.createdAt) : '—';
     if (expiresEl) expiresEl.textContent = session ? F.formatDate(new Date(session.expiresAt), true) : '—';
     if (goalInput) goalInput.value = String(account.goalHours);

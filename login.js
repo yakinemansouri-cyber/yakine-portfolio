@@ -17,6 +17,20 @@
   const passwordInput = $('password');
   const confirmInput = $('passwordConfirm');
   const confirmWrap = $('confirmWrap');
+  const profileFields = $('profileFields');
+  const genreField = $('genreField');
+  const nomInput = $('nom');
+  const prenomInput = $('prenom');
+  const ageInput = $('age');
+  const villeInput = $('ville');
+  const genreInputs = Array.from(document.querySelectorAll('input[name="genre"]'));
+
+  function paintGenre() {
+    document.querySelectorAll('.auth-card label.radio').forEach(label => {
+      const input = label.querySelector('input');
+      label.classList.toggle('selected', Boolean(input && input.checked));
+    });
+  }
   const note = $('authNote');
   const submit = $('authSubmit');
   const submitLabel = $('authSubmitLabel');
@@ -57,6 +71,12 @@
     authSub.textContent = F.t(mode === 'login' ? 'auth.subLogin' : 'auth.subRegister');
     confirmWrap.hidden = mode !== 'register';
     confirmInput.required = mode === 'register';
+    profileFields.hidden = mode !== 'register';
+    genreField.hidden = mode !== 'register';
+    nomInput.required = mode === 'register';
+    prenomInput.required = mode === 'register';
+    ageInput.required = mode === 'register';
+    villeInput.required = mode === 'register';
     hint.hidden = mode !== 'register';
     passwordInput.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
     confirmInput.autocomplete = 'new-password';
@@ -73,7 +93,7 @@
     passwordInput.value = '';
     confirmInput.value = '';
     setMode(mode === 'login' ? 'register' : 'login', false);
-    emailInput.focus();
+    (mode === 'register' ? nomInput : emailInput).focus();
   });
 
   showButton.addEventListener('click', () => {
@@ -113,7 +133,20 @@
       return;
     }
 
+    let profile = null;
+
     if (mode === 'register') {
+      const nom = nomInput.value.trim();
+      const prenom = prenomInput.value.trim();
+      const age = Number(ageInput.value);
+      const ville = villeInput.value;
+      const genreInput = genreInputs.find(input => input.checked);
+
+      if (!nom || !prenom || !Number.isInteger(age) || age < 5 || age > 120 || !ville || !genreInput) {
+        showError(F.t('auth.errProfile'));
+        return;
+      }
+      profile = { nom: nom, prenom: prenom, age: age, ville: ville, genre: genreInput.value };
       if (password.length < 8) {
         showError(F.t('auth.errWeak'));
         return;
@@ -140,7 +173,7 @@
 
     try {
       if (mode === 'register') {
-        await F.createAccount(email, password);
+        await F.createAccount(email, password, profile);
         F.clearFailures(email);
       } else {
         const account = F.getAccount(email);
@@ -168,10 +201,18 @@
     }
   });
 
-  [emailInput, passwordInput, confirmInput].forEach(input => {
+  [nomInput, prenomInput, ageInput, villeInput, emailInput, passwordInput, confirmInput].forEach(input => {
     input.addEventListener('input', () => {
       if (!note.classList.contains('error')) return;
       showInfo(F.t(mode === 'login' ? 'auth.noteLogin' : 'auth.noteRegister'));
+    });
+  });
+
+  genreInputs.forEach(input => {
+    input.addEventListener('change', () => {
+      paintGenre();
+      if (!note.classList.contains('error')) return;
+      showInfo(F.t('auth.noteRegister'));
     });
   });
 
