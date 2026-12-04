@@ -28,6 +28,21 @@
     });
   }
 
+  const historyBox = $('history');
+  if (historyBox && account.entries) {
+    historyBox.addEventListener('click', event => {
+      const button = event.target.closest('[data-delete-entry]');
+      if (!button) return;
+      const key = button.dataset.deleteEntry;
+      if (!key || !account.entries[key]) return;
+      if (!window.confirm(F.t('hist.confirmDelete'))) return;
+      delete account.entries[key];
+      F.persistAccount(account);
+      paint();
+      F.toast(F.t('hist.deleted'));
+    });
+  }
+
   const chart = $('chart');
   if (chart && 'ResizeObserver' in window) {
     new ResizeObserver(() => W.drawChart(account)).observe(chart);

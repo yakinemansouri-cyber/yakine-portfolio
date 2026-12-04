@@ -104,6 +104,14 @@ button { cursor: pointer; }
 h1 { font-family: var(--display); font-size: clamp(2.7rem, 7.5vw, 5rem); line-height: 1.02; letter-spacing: -.02em; font-weight: 600; margin: 16px 0 18px; }
 h1 .accent { color: var(--accent); }
 .lede { max-width: 560px; font-size: 1.02rem; color: var(--muted); }
+.edit-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-top: 14px; padding: 10px 14px;
+  border: 1px solid var(--accent-line); border-radius: 12px;
+  background: var(--accent-soft);
+  font-family: var(--sans); font-size: .78rem; color: var(--ink);
+}
+.edit-banner a { color: var(--accent); font-weight: 600; text-decoration: underline; }
 .foot {
   display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
   margin-top: 34px; padding: 16px 2px 0;
@@ -268,6 +276,15 @@ button.tag.selected { border-color: var(--accent); color: var(--accent); backgro
 }
 .cell-subjects { font-family: var(--sans); font-size: .66rem; color: var(--muted); }
 .cell-note { color: var(--ink); }
+.cell-actions { text-align: right; white-space: nowrap; }
+.row-edit {
+  display: inline-flex; align-items: center; min-height: 28px;
+  padding: 2px 9px; border: 1px solid var(--line); border-radius: 8px;
+  font-family: var(--sans); font-size: .66rem; font-weight: 600;
+  color: var(--accent); transition: border-color .2s, background .2s;
+}
+.row-edit:hover { border-color: var(--accent); background: var(--accent-soft); }
+.row-delete { min-width: 28px; min-height: 28px; margin-inline-start: 4px; vertical-align: middle; }
 .session-table .session-empty td {
   padding: 24px 10px; text-align: center; color: var(--muted);
   font-size: .86rem; white-space: normal;
@@ -411,6 +428,9 @@ button.tag.selected { border-color: var(--accent); color: var(--accent); backgro
   .cell-date .cell-value { align-items: flex-end; }
   .cell-focus, .cell-subjects, .cell-duration { font-size: .78rem; }
   .cell-note { overflow-wrap: anywhere; }
+  .cell-actions { grid-template-columns: minmax(88px, auto) 1fr auto; }
+  .cell-actions .row-edit { grid-column: 2; justify-self: end; }
+  .cell-actions .row-delete { grid-column: 3; }
   .session-table .session-empty td { display: block; text-align: center; padding: 22px 4px; }
   .session-table .session-empty td::before { display: none; }
   .heatmap { grid-template-columns: repeat(10, minmax(0, 1fr)); }

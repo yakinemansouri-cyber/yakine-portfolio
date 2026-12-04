@@ -15,6 +15,13 @@
   const noteInput = $('note');
   const savedLabel = $('todayLabel');
 
+  const params = new URLSearchParams(window.location.search);
+  const dateParam = params.get('date') || '';
+  const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? F.parseKey(dateParam) : null;
+  const editing = Boolean(parsedDate && !isNaN(parsedDate.getTime()));
+  const editingKey = editing ? dateParam : F.dateKey(new Date());
+  const editingDate = editing ? parsedDate : new Date();
+
   let chosenLevel = 'steady';
   let chosenSubjects = [];
   let todayEntry = null;
@@ -25,7 +32,7 @@
   let timerNoteKey = 'timer.note';
 
   function readToday() {
-    todayEntry = F.entryFor(account, new Date());
+    todayEntry = F.entryFor(account, editingDate);
     if (!todayEntry) return;
     minutesInput.value = String(todayEntry.minutes || 0);
     noteInput.value = todayEntry.note || '';
@@ -93,9 +100,28 @@
 
   function savedText() {
     if (!savedLabel) return;
-    savedLabel.textContent = todayEntry
-      ? F.t('today.saved', { time: F.savedTime(todayEntry.savedAt) || F.t('today.todayWord') })
-      : F.t('today.notLogged');
+    if (!todayEntry) {
+      savedLabel.textContent = F.t('today.notLogged');
+      return;
+    }
+    const time = F.savedTime(todayEntry.savedAt) || F.t('today.todayWord');
+    const isToday = editingKey === F.dateKey(new Date());
+    savedLabel.textContent = isToday
+      ? F.t('today.saved', { time: time })
+      : F.t('log.savedEntry', { time: time });
+  }
+
+  function updateEditingUI() {
+    if (!editing) return;
+    const banner = $('editBanner');
+    const bannerText = $('editBannerText');
+    if (bannerText) bannerText.textContent = F.t('log.editing', { date: F.formatDate(editingDate) });
+    if (banner) banner.hidden = false;
+    const heading = document.querySelector('.page-title');
+    if (heading) {
+      heading.dataset.i18n = 'log.editTitle';
+      heading.textContent = F.t('log.editTitle');
+    }
   }
 
   function updateNotePlaceholder() {
@@ -176,20 +202,22 @@
   if (saveButton) {
     saveButton.addEventListener('click', () => {
       const minutes = F.clamp(Math.floor(Number(minutesInput.value) || 0), 0, 1440);
+      const previous = account.entries && account.entries[editingKey];
       todayEntry = {
         minutes: minutes,
         level: chosenLevel,
         subjects: chosenSubjects.slice(),
         note: noteInput.value.trim(),
-        savedAt: new Date().toISOString()
+        savedAt: previous && previous.savedAt ? previous.savedAt : new Date().toISOString(),
+        updatedAt: new Date().toISOString()
       };
       account.entries = account.entries || {};
-      account.entries[F.dateKey(new Date())] = todayEntry;
+      account.entries[editingKey] = todayEntry;
       F.persistAccount(account);
       savedText();
       updateNotePlaceholder();
       renderGlance();
-      F.toast(F.t('today.saved', { time: F.savedTime(todayEntry.savedAt) }));
+      F.toast(editing ? F.t('hist.updated') : F.t('today.saved', { time: F.savedTime(todayEntry.savedAt) }));
     });
   }
 
@@ -233,6 +261,7 @@
     updateSubjectButtons();
     savedText();
     updateNotePlaceholder();
+    updateEditingUI();
     renderGlance();
     updateTimerDisplay();
     setTimerNote(timerNoteKey);

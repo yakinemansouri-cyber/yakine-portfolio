@@ -361,16 +361,19 @@
     table.setAttribute('aria-label', F.t('hist.tableAria'));
 
     const colgroup = document.createElement('colgroup');
-    [116, 84, 128, 176].forEach(width => {
+    [110, 74, 118, 160].forEach(width => {
       const col = document.createElement('col');
       col.style.width = width + 'px';
       colgroup.appendChild(col);
     });
     colgroup.appendChild(document.createElement('col'));
+    const actionsCol = document.createElement('col');
+    actionsCol.style.width = '104px';
+    colgroup.appendChild(actionsCol);
 
     const thead = document.createElement('thead');
     const headRow = document.createElement('tr');
-    ['hist.colDate', 'hist.colDuration', 'hist.colFocus', 'hist.colSubjects', 'hist.colNote'].forEach(key => {
+    ['hist.colDate', 'hist.colDuration', 'hist.colFocus', 'hist.colSubjects', 'hist.colNote', 'hist.colActions'].forEach(key => {
       const th = document.createElement('th');
       th.scope = 'col';
       th.textContent = F.t(key);
@@ -383,7 +386,7 @@
       const row = document.createElement('tr');
       row.className = 'session-empty';
       const cell = document.createElement('td');
-      cell.colSpan = 5;
+      cell.colSpan = 6;
       cell.textContent = filter
         ? F.t('hist.none', { subject: F.subjectLabel(filter) })
         : F.t('hist.empty');
@@ -442,7 +445,28 @@
       noteCell.textContent = entry.note || F.t('hist.noNote');
       if (entry.note) noteCell.title = entry.note;
 
-      row.append(dateCell, durationCell, focusCell, subjectsCell, noteCell);
+      const dateLabel = dateStrong.textContent;
+
+      const actionsCell = document.createElement('td');
+      actionsCell.className = 'cell-actions';
+      actionsCell.dataset.label = F.t('hist.colActions');
+
+      const editLink = document.createElement('a');
+      editLink.className = 'row-edit';
+      editLink.href = 'log.html?date=' + encodeURIComponent(key);
+      editLink.textContent = F.t('hist.edit');
+      editLink.setAttribute('aria-label', F.t('hist.editAria') + ' ' + dateLabel);
+
+      const deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
+      deleteButton.className = 'icon-button row-delete';
+      deleteButton.dataset.deleteEntry = key;
+      deleteButton.textContent = '×';
+      deleteButton.setAttribute('aria-label', F.t('hist.deleteAria') + ' ' + dateLabel);
+
+      actionsCell.append(editLink, deleteButton);
+
+      row.append(dateCell, durationCell, focusCell, subjectsCell, noteCell, actionsCell);
       tbody.appendChild(row);
     });
 
