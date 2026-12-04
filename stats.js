@@ -42,9 +42,4 @@
       F.toast(F.t('hist.deleted'));
     });
   }
-
-  const chart = $('chart');
-  if (chart && 'ResizeObserver' in window) {
-    new ResizeObserver(() => W.drawChart(account)).observe(chart);
-  }
 })();
