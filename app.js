@@ -48,7 +48,7 @@
 
   const I18N = {
     'meta.title': { en: 'focusline. — log the work, see the line', fr: 'focusline. — notez le travail, voyez la courbe', ar: 'فوكاس لاين — سجّل عملك، شاهد الخط' },
-    'meta.description': { en: 'focusline. — a private study log with streaks. By Yakine, 2éme LBI.', fr: 'focusline. — un journal d’étude privé avec séries. Par Yakine, 2éme LBI.', ar: 'فوكاس لاين — سجل دراسة خاص مع سلاسل. بقلم ياكين، 2éme LBI.' },
+    'meta.description': { en: 'focusline. — a private study log with a chart and streaks. By Yakine, 2éme LBI.', fr: 'focusline. — un journal d’étude privé avec graphique et séries. Par Yakine, 2éme LBI.', ar: 'فوكاس لاين — سجل دراسة خاص مع رسم بياني وسلاسل. بقلم ياكين، 2éme LBI.' },
     'meta.title.login': { en: 'focusline. — sign in', fr: 'focusline. — connexion', ar: 'فوكاس لاين — تسجيل الدخول' },
     'meta.title.register': { en: 'focusline. — create a log', fr: 'focusline. — créer un journal', ar: 'فوكاس لاين — إنشاء سجل' },
     'meta.title.dashboard': { en: 'focusline. — overview', fr: 'focusline. — vue d’ensemble', ar: 'فوكاس لاين — نظرة عامة' },
@@ -141,7 +141,7 @@
 
     'stats.tag': { en: 'Your study log', fr: 'Votre journal d’étude', ar: 'سجل دراستك' },
     'stats.title': { en: 'Your study record.', fr: 'Votre relevé d’étude.', ar: 'سجل دراستك.' },
-    'stats.lede': { en: 'Streaks and every session you have saved so far.', fr: 'Séries et toutes les séances enregistrées.', ar: 'سلاسل وكل جلسة سجّلتها حتى الآن.' },
+    'stats.lede': { en: 'Charts, streaks and every session you have saved so far.', fr: 'Graphiques, séries et toutes les séances enregistrées.', ar: 'رسوم وسلاسل وكل جلسة سجّلتها حتى الآن.' },
     'stats.history': { en: 'All sessions', fr: 'Toutes les séances', ar: 'كل الجلسات' },
 
     'settings.tag': { en: 'Your setup', fr: 'Vos réglages', ar: 'إعداداتك' },
@@ -194,6 +194,7 @@
     'timer.autoNote': { en: 'Focus block complete', fr: 'Bloc de concentration terminé', ar: 'اكتملت فترة التركيز' },
 
     'goal.label': { en: 'WEEKLY GOAL', fr: 'OBJECTIF HEBDOMADAIRE', ar: 'الهدف الأسبوعي' },
+    'goal.of': { en: 'of goal', fr: 'de l’objectif', ar: 'من الهدف' },
     'goal.edit': { en: 'Goal', fr: 'Objectif', ar: 'الهدف' },
     'goal.editLink': { en: 'Edit goal in settings', fr: 'Modifier dans les réglages', ar: 'عدّل الهدف في الإعدادات' },
     'goal.hour': { en: 'h', fr: 'h', ar: 'ساعة' },
@@ -201,6 +202,22 @@
     'num.streak': { en: 'day streak', fr: 'jours de série', ar: 'يوم متتالي' },
     'num.week': { en: 'this week', fr: 'cette semaine', ar: 'هذا الأسبوع' },
     'num.sessions': { en: 'sessions', fr: 'séances', ar: 'جلسات' },
+
+    'week.title': { en: 'Last seven days', fr: 'Sept derniers jours', ar: 'آخر سبعة أيام' },
+    'week.none': { en: 'No sessions yet', fr: 'Aucune séance pour l’instant', ar: 'لا توجد جلسات بعد' },
+    'week.mostly': { en: 'Mostly {subject}', fr: 'Principalement {subject}', ar: 'غالباً {subject}' },
+    'week.hours': { en: '{hours}h this week', fr: '{hours}h cette semaine', ar: '{hours} ساعة هذا الأسبوع' },
+
+    'donut.title': { en: 'Where the time went', fr: 'Où est passé le temps', ar: 'أين ذهب الوقت' },
+    'donut.legend': { en: 'last 7 days', fr: '7 derniers jours', ar: 'آخر 7 أيام' },
+    'donut.total': { en: 'total', fr: 'total', ar: 'الإجمالي' },
+    'donut.empty': { en: 'Add subjects to a session to see the split.', fr: 'Ajoutez des matières à une séance pour voir la répartition.', ar: 'أضف مواد لجلسة لعرض التوزيع.' },
+
+    'heat.title': { en: 'Last 30 days', fr: '30 derniers jours', ar: 'آخر 30 يوماً' },
+    'heat.less': { en: 'less', fr: 'moins', ar: 'أقل' },
+    'heat.more': { en: 'more', fr: 'plus', ar: 'أكثر' },
+    'heat.active': { en: 'active', fr: 'actifs', ar: 'نشط' },
+    'heat.aria': { en: 'Study activity over the last 30 days', fr: 'Activité d’étude sur les 30 derniers jours', ar: 'نشاط الدراسة خلال آخر 30 يوماً' },
 
     'task.title': { en: 'Study plan', fr: 'Plan d’étude', ar: 'خطة الدراسة' },
     'task.add': { en: 'Add task', fr: 'Ajouter', ar: 'إضافة مهمة' },

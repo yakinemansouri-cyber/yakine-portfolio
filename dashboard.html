@@ -64,6 +64,13 @@
 
       <section class="summary">
         <div class="goal-card">
+          <div class="goal-ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="52" />
+              <circle class="ring-fill" id="goalRing" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="goal-value"><strong id="goalPercent">0%</strong><span data-i18n="goal.of">of goal</span></div>
+          </div>
           <div class="goal-copy">
             <span class="mini-label" data-i18n="goal.label">WEEKLY GOAL</span>
             <strong id="goalText">0 / 10h</strong>
@@ -76,6 +83,11 @@
           <div><strong id="hours">0h</strong><span data-i18n="num.week">this week</span></div>
           <div><strong id="sessions">0</strong><span data-i18n="num.sessions">sessions</span></div>
         </section>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2 data-i18n="week.title">Last seven days</h2><span class="legend" id="patternNote"></span></div>
+        <div class="week" id="week"></div>
       </section>
 
       <section class="card">
