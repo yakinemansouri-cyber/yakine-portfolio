@@ -94,6 +94,88 @@
       F.t('week.hours', { hours: hours });
   }
 
+  function drawChart(account) {
+    const canvas = $('chart');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) return;
+
+    const values = weekValues(account);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const width = rect.width;
+    const height = rect.height;
+    const pad = { left: 42, right: 14, top: 16, bottom: 28 };
+    const plotW = width - pad.left - pad.right;
+    const plotH = height - pad.top - pad.bottom;
+    const max = Math.max(60, Math.max.apply(null, values.map(item => item.minutes)) * 1.1);
+    const y = minutes => pad.top + plotH - (minutes / max) * plotH;
+    const slot = plotW / 6;
+
+    const styles = getComputedStyle(document.documentElement);
+    const muted = styles.getPropertyValue('--muted').trim() || '#9aa3bb';
+    const accent = styles.getPropertyValue('--accent').trim() || '#9b8cff';
+    const line = styles.getPropertyValue('--line').trim() || 'rgba(244,242,237,.14)';
+    const mono = styles.getPropertyValue('--mono').trim() || 'monospace';
+
+    ctx.font = '10px ' + mono;
+    ctx.fillStyle = muted;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    [0, max / 2, max].forEach(value => {
+      const lineY = y(value);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, lineY);
+      ctx.lineTo(width - pad.right, lineY);
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillText(Math.round(value) + 'm', pad.left - 8, lineY);
+    });
+
+    const points = values.map((item, index) => {
+      if (!item.entry || !item.minutes) return null;
+      const level = F.levelByKey(item.entry.level) || F.LEVELS[2];
+      return { x: pad.left + slot * index, y: y(item.minutes), colour: level.color };
+    });
+
+    ctx.beginPath();
+    let drawing = false;
+    points.forEach(point => {
+      if (!point) { drawing = false; return; }
+      if (!drawing) { ctx.moveTo(point.x, point.y); drawing = true; }
+      else ctx.lineTo(point.x, point.y);
+    });
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    points.forEach(point => {
+      if (!point) return;
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = point.colour;
+      ctx.fill();
+      ctx.strokeStyle = '#0f1220';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+
+    ctx.fillStyle = muted;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    values.forEach((item, index) => {
+      ctx.fillText(F.dayNames()[item.date.getDay()], pad.left + slot * index, height - pad.bottom + 8);
+    });
+  }
+
   function renderBreakdown(account) {
     const donut = $('donut');
     const list = $('subjectList');
@@ -523,6 +605,7 @@
     const opts = options || {};
     renderSummary(account);
     renderWeek(account);
+    drawChart(account);
     renderBreakdown(account);
     renderHeatmap(account);
     buildTaskSubjectOptions();
@@ -536,6 +619,7 @@
     renderAll: renderAll,
     renderSummary: renderSummary,
     renderWeek: renderWeek,
+    drawChart: drawChart,
     renderBreakdown: renderBreakdown,
     renderHeatmap: renderHeatmap,
     renderTasks: renderTasks,
