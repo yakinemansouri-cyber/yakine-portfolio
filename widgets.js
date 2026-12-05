@@ -7,32 +7,14 @@
   if (!F) return;
 
   const $ = id => document.getElementById(id);
-  const RING_CIRCUMFERENCE = 2 * Math.PI * 52;
-  const HEAT_DAYS = 30;
-
-  function weekValues(account) {
-    return F.lastDays(7).map(date => {
-      const entry = F.entryFor(account, date);
-      return { date: date, entry: entry, minutes: entry ? Number(entry.minutes) || 0 : 0 };
-    });
-  }
 
   function renderGoal(account) {
-    const ring = $('goalRing');
-    if (!ring) return;
+    const text = $('goalText');
+    if (!text) return;
     const entries = F.weekEntries(account);
     const minutes = entries.reduce((sum, entry) => sum + (Number(entry.minutes) || 0), 0);
     const goalHours = Number(account.goalHours) || 10;
-    const progress = Math.min(1, minutes / (goalHours * 60));
-
-    ring.style.strokeDasharray = String(RING_CIRCUMFERENCE);
-    ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
-    ring.style.stroke = progress >= 1 ? 'var(--ok)' : 'var(--accent)';
-
-    const percent = $('goalPercent');
-    if (percent) percent.textContent = Math.round(progress * 100) + '%';
-    const text = $('goalText');
-    if (text) text.textContent = (minutes / 60).toFixed(1).replace(/\.0$/, '') + ' / ' + goalHours + 'h';
+    text.textContent = (minutes / 60).toFixed(1).replace(/\.0$/, '') + ' / ' + goalHours + 'h';
   }
 
   function renderNumbers(account) {
@@ -49,139 +31,6 @@
   function renderSummary(account) {
     renderGoal(account);
     renderNumbers(account);
-  }
-
-  function renderWeek(account) {
-    const box = $('week');
-    if (!box) return;
-    box.replaceChildren();
-    const values = weekValues(account);
-    const max = Math.max(60, Math.max.apply(null, values.map(item => item.minutes)));
-
-    values.forEach(item => {
-      const day = document.createElement('div');
-      day.className = 'bar-day' + (item.entry ? '' : ' empty');
-      day.style.setProperty('--height', item.minutes ? Math.max(4, (item.minutes / max) * 100) + '%' : '0%');
-
-      const track = document.createElement('div');
-      track.className = 'bar-track';
-      const fill = document.createElement('div');
-      fill.className = 'bar-fill';
-      track.appendChild(fill);
-
-      const label = document.createElement('span');
-      label.className = 'day';
-      label.textContent = F.dayNames()[item.date.getDay()];
-
-      day.append(track, label);
-      box.appendChild(day);
-    });
-
-    const note = $('patternNote');
-    if (!note) return;
-    const entries = values.map(item => item.entry).filter(Boolean);
-    if (!entries.length) {
-      note.textContent = F.t('week.none');
-      return;
-    }
-
-    const subjects = entries.reduce((all, entry) => all.concat(Array.isArray(entry.subjects) ? entry.subjects : []), []);
-    const subject = F.mostCommon(subjects);
-    const hours = (entries.reduce((sum, entry) => sum + (Number(entry.minutes) || 0), 0) / 60)
-      .toFixed(1).replace(/\.0$/, '');
-    note.textContent =
-      (subject ? F.t('week.mostly', { subject: F.subjectLabel(subject) }) + ' · ' : '') +
-      F.t('week.hours', { hours: hours });
-  }
-
-  function renderBreakdown(account) {
-    const donut = $('donut');
-    const list = $('subjectList');
-    if (!donut || !list) return;
-    list.replaceChildren();
-
-    const totals = {};
-    F.weekEntries(account).forEach(entry => {
-      const minutes = Number(entry.minutes) || 0;
-      (entry.subjects || []).forEach(subject => {
-        totals[subject] = (totals[subject] || 0) + minutes;
-      });
-    });
-
-    const total = Object.keys(totals).reduce((sum, key) => sum + totals[key], 0);
-    if (!total) {
-      donut.style.background = 'var(--paper-2)';
-      const totalEl = $('donutTotal');
-      if (totalEl) totalEl.textContent = '0h';
-      const empty = document.createElement('p');
-      empty.className = 'subject-empty';
-      empty.textContent = F.t('donut.empty');
-      list.appendChild(empty);
-      return;
-    }
-
-    const sorted = Object.keys(totals).sort((a, b) => totals[b] - totals[a]);
-    let cursor = 0;
-    const slices = sorted.map(subject => {
-      const start = cursor;
-      cursor += (totals[subject] / total) * 100;
-      return F.colourFor(subject) + ' ' + start.toFixed(2) + '% ' + cursor.toFixed(2) + '%';
-    });
-    donut.style.background = 'conic-gradient(' + slices.join(',') + ')';
-    const totalEl = $('donutTotal');
-    if (totalEl) totalEl.textContent = (total / 60).toFixed(1).replace(/\.0$/, '') + 'h';
-
-    sorted.forEach(subject => {
-      const row = document.createElement('div');
-      row.className = 'subject-row';
-      row.style.setProperty('--subject-colour', F.colourFor(subject));
-
-      const dot = document.createElement('i');
-      const name = document.createElement('span');
-      name.className = 'name';
-      name.textContent = F.subjectLabel(subject);
-      const value = document.createElement('span');
-      value.className = 'val';
-      value.textContent = Math.round((totals[subject] / total) * 100) + '% · ' +
-        (totals[subject] / 60).toFixed(1).replace(/\.0$/, '') + 'h';
-
-      row.append(dot, name, value);
-      list.appendChild(row);
-    });
-  }
-
-  function heatLevel(minutes) {
-    if (!minutes) return 0;
-    if (minutes < 30) return 1;
-    if (minutes < 60) return 2;
-    if (minutes < 120) return 3;
-    return 4;
-  }
-
-  function renderHeatmap(account) {
-    const box = $('heatmap');
-    if (!box) return;
-    box.replaceChildren();
-    let active = 0;
-    let total = 0;
-
-    F.lastDays(HEAT_DAYS).forEach(date => {
-      const entry = F.entryFor(account, date);
-      const minutes = entry ? Number(entry.minutes) || 0 : 0;
-      if (minutes > 0) { active++; total += minutes; }
-
-      const cell = document.createElement('span');
-      cell.className = 'heat-cell l' + heatLevel(minutes);
-      cell.title = F.dayNames()[date.getDay()] + ' ' + (date.getMonth() + 1) + '/' + date.getDate() +
-        ' — ' + minutes + 'm';
-      box.appendChild(cell);
-    });
-
-    const note = $('heatmapNote');
-    if (note) {
-      note.textContent = active + ' ' + F.t('heat.active') + ' · ' +
-        (total / 60).toFixed(1).replace(/\.0$/, '') + 'h';
-    }
   }
 
   function buildHistoryFilter() {
@@ -522,9 +371,6 @@
     if (!account) return;
     const opts = options || {};
     renderSummary(account);
-    renderWeek(account);
-    renderBreakdown(account);
-    renderHeatmap(account);
     buildTaskSubjectOptions();
     renderTasks(account);
     renderDeadlines(account);
@@ -535,9 +381,6 @@
   window.FocuslineWidgets = {
     renderAll: renderAll,
     renderSummary: renderSummary,
-    renderWeek: renderWeek,
-    renderBreakdown: renderBreakdown,
-    renderHeatmap: renderHeatmap,
     renderTasks: renderTasks,
     renderDeadlines: renderDeadlines,
     buildTaskSubjectOptions: buildTaskSubjectOptions,
