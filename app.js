@@ -208,10 +208,6 @@
     'week.mostly': { en: 'Mostly {subject}', fr: 'Principalement {subject}', ar: 'غالباً {subject}' },
     'week.hours': { en: '{hours}h this week', fr: '{hours}h cette semaine', ar: '{hours} ساعة هذا الأسبوع' },
 
-    'chart.title': { en: 'Study line', fr: 'Courbe d’étude', ar: 'خط الدراسة' },
-    'chart.legend': { en: 'minutes per day', fr: 'minutes par jour', ar: 'دقائق في اليوم' },
-    'chart.aria': { en: 'Minutes studied over the last seven days', fr: 'Minutes étudiées sur les sept derniers jours', ar: 'الدقائق المدروسة خلال الأيام السبعة الماضية' },
-
     'donut.title': { en: 'Where the time went', fr: 'Où est passé le temps', ar: 'أين ذهب الوقت' },
     'donut.legend': { en: 'last 7 days', fr: '7 derniers jours', ar: 'آخر 7 أيام' },
     'donut.total': { en: 'total', fr: 'total', ar: 'الإجمالي' },
