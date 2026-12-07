@@ -72,7 +72,7 @@
     authSub.textContent = F.t(mode === 'login' ? 'auth.subLogin' : 'auth.subRegister');
     confirmWrap.hidden = mode !== 'register';
     confirmInput.required = mode === 'register';
-    passwordInput.required = mode === 'register';
+    passwordInput.required = true;
     profileFields.hidden = mode !== 'register';
     genreField.hidden = mode !== 'register';
     nomInput.required = mode === 'register';
@@ -82,8 +82,8 @@
     specialiteInput.required = mode === 'register';
     hint.hidden = mode !== 'register';
     passwordInput.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
-    passwordInput.dataset.i18nPlaceholder = mode === 'login' ? 'auth.passwordAny' : 'auth.passwordPh';
-    passwordInput.placeholder = F.t(mode === 'login' ? 'auth.passwordAny' : 'auth.passwordPh');
+    passwordInput.dataset.i18nPlaceholder = mode === 'login' ? 'auth.passwordLoginPh' : 'auth.passwordPh';
+    passwordInput.placeholder = F.t(mode === 'login' ? 'auth.passwordLoginPh' : 'auth.passwordPh');
     confirmInput.autocomplete = 'new-password';
     passwordInput.type = 'password';
     confirmInput.type = 'password';
@@ -133,14 +133,14 @@
     const confirm = confirmInput.value;
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
+    if (!validEmail || !password) {
+      showError(F.t('auth.errInvalid'));
+      return;
+    }
+
     let profile = null;
 
     if (mode === 'register') {
-      if (!validEmail || !password) {
-        showError(F.t('auth.errInvalid'));
-        return;
-      }
-
       const nom = nomInput.value.trim();
       const prenom = prenomInput.value.trim();
       const age = Number(ageInput.value);
@@ -165,9 +165,13 @@
         showError(F.t('auth.errTaken'));
         return;
       }
+    } else {
+      const lock = F.attemptLock(email);
+      if (lock > 0) {
+        showError(F.t('auth.errLocked', { seconds: Math.ceil(lock / 1000) }));
+        return;
+      }
     }
-
-    const sessionEmail = email || 'guest@focusline.local';
 
     busy = true;
     submit.disabled = true;
@@ -177,12 +181,20 @@
       if (mode === 'register') {
         await F.createAccount(email, password, profile);
         F.clearFailures(email);
-      } else if (!F.getAccount(sessionEmail)) {
-        /* Wrong or new info on login: create the log instead of blocking. */
-        await F.createAccount(sessionEmail, password || 'focusline', null);
+      } else {
+        const account = F.getAccount(email);
+        const ok = account ? await F.verifyPassword(account, password) : false;
+        if (!ok) {
+          const wait = F.recordFailure(email);
+          showError(wait
+            ? F.t('auth.errLocked', { seconds: Math.ceil(wait / 1000) })
+            : F.t('auth.errWrong'));
+          return;
+        }
+        F.clearFailures(email);
       }
 
-      F.startSession(sessionEmail, false);
+      F.startSession(email, false);
       passwordInput.value = '';
       confirmInput.value = '';
       finish();
