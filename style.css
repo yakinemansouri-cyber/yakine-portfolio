@@ -599,13 +599,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   font-family: var(--sans); font-size: .72rem; letter-spacing: .02em;
   color: var(--muted);
 }
-.stack-form input {
+.stack-form input,
+.stack-form select {
   width: 100%; border: 1px solid var(--line); border-radius: 8px;
   background: var(--field); color: var(--ink); outline: none;
   padding: 11px 13px; font-size: .86rem;
   transition: border-color .2s, box-shadow .2s;
 }
-.stack-form input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.stack-form input:focus,
+.stack-form select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .solid {
   justify-self: start; border: 1px solid var(--ink);
   background: var(--ink); color: var(--card);

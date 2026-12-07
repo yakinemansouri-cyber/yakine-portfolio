@@ -22,6 +22,15 @@
   const sinceEl = $('accountSince');
   const expiresEl = $('sessionExpires');
 
+  const profileForm = $('profileForm');
+  const profileNom = $('profileNom');
+  const profilePrenom = $('profilePrenom');
+  const profileAge = $('profileAge');
+  const profileVille = $('profileVille');
+  const profileSpecialite = $('profileSpecialite');
+  const profileNote = $('profileNote');
+  const profileGenreInputs = Array.from(document.querySelectorAll('input[name="profileGenre"]'));
+
   function setNote(element, message, kind) {
     if (!element) return;
     element.textContent = message || '';
@@ -47,11 +56,61 @@
     });
   }
 
+  function fillProfile() {
+    if (profileNom) profileNom.value = account.lastName || '';
+    if (profilePrenom) profilePrenom.value = account.firstName || '';
+    if (profileAge) profileAge.value = account.age == null ? '' : String(account.age);
+    if (profileVille) {
+      const city = account.city || 'Sousse';
+      if (!Array.from(profileVille.options).some(option => option.value === city)) {
+        const extra = document.createElement('option');
+        extra.value = city;
+        extra.textContent = city;
+        profileVille.appendChild(extra);
+      }
+      profileVille.value = city;
+    }
+    if (profileSpecialite) profileSpecialite.value = account.specialty || '';
+    profileGenreInputs.forEach(input => {
+      input.checked = input.value === account.genre;
+    });
+  }
+
   renderAccount();
+  fillProfile();
   document.addEventListener('focusline:lang', () => {
     renderAccount();
     setNote(goalNote, '');
+    setNote(profileNote, '');
   });
+
+  if (profileForm) {
+    profileForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const nom = profileNom ? profileNom.value.trim() : '';
+      const prenom = profilePrenom ? profilePrenom.value.trim() : '';
+      const age = profileAge ? Number(profileAge.value) : NaN;
+      const ville = profileVille ? profileVille.value : '';
+      const specialite = profileSpecialite ? profileSpecialite.value.trim() : '';
+      const genre = profileGenreInputs.find(input => input.checked);
+
+      if (!nom || !prenom || !Number.isInteger(age) || age < 5 || age > 120 || !ville || !specialite || !genre) {
+        setNote(profileNote, F.t('settings.errProfile'), 'error');
+        return;
+      }
+
+      account.lastName = nom;
+      account.firstName = prenom;
+      account.age = age;
+      account.city = ville;
+      account.specialty = specialite;
+      account.genre = genre.value;
+      F.persistAccount(account);
+      renderAccount();
+      setNote(profileNote, F.t('settings.profileSaved'), 'ok');
+      F.toast(F.t('settings.profileSaved'));
+    });
+  }
 
   if (goalForm) {
     goalForm.addEventListener('submit', event => {

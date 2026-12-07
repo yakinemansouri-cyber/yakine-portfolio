@@ -16,7 +16,7 @@
     })();
   </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="style.css?v=20261207a" />
+  <link rel="stylesheet" href="style.css?v=20261207b" />
 </head>
 <body data-page="settings">
   <div class="wrap">
@@ -73,6 +73,77 @@
         </section>
 
         <section class="card settings-card">
+          <div class="card-head"><h2 data-i18n="settings.profile">Profile</h2></div>
+          <p class="help" data-i18n="settings.profileHelp">Update your details. The dashboard uses your first name.</p>
+          <form class="stack-form" id="profileForm">
+            <div class="field-pair">
+              <label>
+                <span data-i18n="auth.nom">Nom</span>
+                <input id="profileNom" type="text" autocomplete="family-name" data-i18n-placeholder="auth.nomPh" placeholder="Votre nom" />
+              </label>
+              <label>
+                <span data-i18n="auth.prenom">Prénom</span>
+                <input id="profilePrenom" type="text" autocomplete="given-name" data-i18n-placeholder="auth.prenomPh" placeholder="Votre prénom" />
+              </label>
+            </div>
+            <div class="field-pair">
+              <label>
+                <span data-i18n="auth.age">Âge</span>
+                <input id="profileAge" type="number" min="5" max="120" inputmode="numeric" placeholder="18" />
+              </label>
+              <label>
+                <span data-i18n="auth.ville">Ville</span>
+                <select id="profileVille">
+                  <option value="Sousse" selected>Sousse</option>
+                  <option value="Tunis">Tunis</option>
+                  <option value="Ariana">Ariana</option>
+                  <option value="Ben Arous">Ben Arous</option>
+                  <option value="Manouba">Manouba</option>
+                  <option value="Nabeul">Nabeul</option>
+                  <option value="Bizerte">Bizerte</option>
+                  <option value="Béja">Béja</option>
+                  <option value="Jendouba">Jendouba</option>
+                  <option value="Le Kef">Le Kef</option>
+                  <option value="Siliana">Siliana</option>
+                  <option value="Zaghouan">Zaghouan</option>
+                  <option value="Kairouan">Kairouan</option>
+                  <option value="Kasserine">Kasserine</option>
+                  <option value="Sidi Bouzid">Sidi Bouzid</option>
+                  <option value="Sfax">Sfax</option>
+                  <option value="Mahdia">Mahdia</option>
+                  <option value="Monastir">Monastir</option>
+                  <option value="Gabès">Gabès</option>
+                  <option value="Médenine">Médenine</option>
+                  <option value="Tataouine">Tataouine</option>
+                  <option value="Gafsa">Gafsa</option>
+                  <option value="Tozeur">Tozeur</option>
+                  <option value="Kébili">Kébili</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              <span data-i18n="auth.specialite">Spécialité</span>
+              <input id="profileSpecialite" type="text" autocomplete="organization-title" data-i18n-placeholder="auth.specialitePh" placeholder="Ex. Informatique" />
+            </label>
+            <fieldset class="genre-field">
+              <legend data-i18n="auth.genre">Genre</legend>
+              <div class="radio-row">
+                <label class="radio">
+                  <input type="radio" name="profileGenre" value="homme" />
+                  <span data-i18n="auth.homme">Homme</span>
+                </label>
+                <label class="radio">
+                  <input type="radio" name="profileGenre" value="femme" />
+                  <span data-i18n="auth.femme">Femme</span>
+                </label>
+              </div>
+            </fieldset>
+            <button type="submit" class="solid" data-i18n="settings.saveProfile">Save profile</button>
+            <p class="form-note" id="profileNote" role="status"></p>
+          </form>
+        </section>
+
+        <section class="card settings-card">
           <div class="card-head"><h2 data-i18n="settings.goal">Weekly goal</h2></div>
           <form class="stack-form" id="goalForm">
             <label>
@@ -111,7 +182,7 @@
     </main>
   </div>
 
-  <script src="app.js?v=20261207a"></script>
-  <script src="settings.js?v=20261207a"></script>
+  <script src="app.js?v=20261207b"></script>
+  <script src="settings.js?v=20261207b"></script>
 </body>
 </html>
